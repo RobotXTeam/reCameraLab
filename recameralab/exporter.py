@@ -228,8 +228,9 @@ class Exporter:
             return None
 
         remote = "/userdata/.recameralab-config.tar.gz"
+        staging = "/userdata/.recameralab-config-src"
         dest = work / CONFIG_NAME
-        excludes = (
+        excluded = (
             ".overlay_fs/.work",
             ".overlay_fs/var/log",
             ".overlay_fs/var/cache",
@@ -238,16 +239,30 @@ class Exporter:
             "local/logs",
             "local/.supervisor_sessions",
         )
-        exclude_args = " ".join(f"--exclude={shlex.quote(x)}" for x in excludes)
         self._p(self.P_CONFIG, 0.01, tr("打包设备配置（/userdata）"))
         self._logmsg(
             tr('[{0}] 正在打包设备配置: {1}（约 {2} MB 未压缩）').format(self.device.ip, list_sep().join(paths), self._config_estimate_kb // 1024))
+        # BusyBox tar has no --exclude, so build a hardlink staging tree on
+        # the same filesystem (no data copy), delete the excluded paths from
+        # the staging links, and archive that.  If hardlinks are unavailable,
+        # fall back to a full copy.
+        copies = ""
+        for name in paths:
+            copies += (
+                f"rm -rf {staging}/{name}; "
+                f"cp -al /userdata/{name} {staging}/ 2>/dev/null || "
+                f"{{ rm -rf {staging}/{name}; "
+                f"cp -a /userdata/{name} {staging}/ || exit 1; }}; "
+            )
+        drop = " ".join(f"{staging}/{name}" for name in excluded)
         create = (
-            f"rm -f {remote}; "
-            f"tar -czf {remote} -C /userdata {exclude_args} "
-            f"{' '.join(paths)} ; "
+            f"rm -rf {staging} {remote}; mkdir -p {staging}; "
+            f"{copies} "
+            f"rm -rf {drop}; "
+            f"tar -czf {remote} -C {staging} . ; "
             f"[ -s {remote} ] && tar -tzf {remote} >/dev/null 2>&1 "
-            f"&& stat -c %s {remote}"
+            f"&& stat -c %s {remote}; "
+            f"rm -rf {staging}"
         )
         rc, out, err = sess.sudo(
             create, timeout=max(self.command_timeout, 1800.0))
