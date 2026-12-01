@@ -1,68 +1,76 @@
 # reCameraLab v1.0.2
 
-### 把“一台设备调好”，变成“一批设备开箱即用”
+[English] · [简体中文](RELEASE-v1.0.2.zh-CN.md)
 
-reCameraLab 是面向 Seeed reCamera（SG2002 / eMMC）的规模化部署控制台。
-v1.0.2 带来批量部署最关键的一块拼图：**固件与配置一起克隆**。调好一台
-样板机，导出的固件就带着网络、登录、应用与 Supervisor 状态；烧录到其它
-设备后配置自动还原，不再需要逐台登录修改。
+### Turn “configure one camera” into “ship a batch ready to run”
+
+reCameraLab is a deployment console for Seeed reCamera (SG2002 / eMMC).
+v1.0.2 delivers the missing piece for real batch deployment: **clone firmware
+and configuration together**. Configure one golden sample, export it with its
+network, login, applications and Supervisor state, then flash the rest of the
+batch — no per-unit setup.
 
 ---
 
-## 本次亮点
+## Highlights
 
-### 01 · 固件即配置，批量复制不再是半成品
+### 01 · Firmware *is* configuration
 
-- 导出固件时默认打包设备配置：`/userdata/.overlay_fs`（网络、主机名、
-  登录设置、已安装应用、Node-RED flow）与 `/userdata/local`（Supervisor
-  应用状态、模型、camera.conf、插件与 NAS 配置）。
-- 烧录时默认应用配置，多台设备与样板机完全一致；日志、缓存、swapfile 与
-  浏览器会话自动排除。
-- 配置归档先在设备临时目录解压校验，成功后才替换旧配置；归档损坏时保留
-  原配置并中止，不会留下“半套配置”。
+- Export bundles device configuration by default: `/userdata/.overlay_fs`
+  (network, hostname, login settings, installed apps, Node-RED flows) and
+  `/userdata/local` (Supervisor app state, models, camera.conf, add-ons, NAS).
+- Flashing applies it automatically, so every unit matches the golden sample.
+  Logs, caches, swap file and browser sessions are excluded.
+- The archive is staged and validated on-device before replacing the old
+  configuration; a corrupt archive keeps the original config and aborts safely.
 
-### 02 · 更安全的默认值
+### 02 · Safer defaults
 
-- 「烧录前清空用户数据（恢复出厂设置）」默认 **关闭**。需要出厂状态时
-  再勾选，且真正的 overlay 清理发生在写入完成、新固件启动之前。
-- 整包 SHA256、镜像 MD5 回读、A/B 启动槽复核三重校验；任何一步失败立即
-  停止，旧固件仍可启动。
-- 烧录前自动列出设备、固件、是否清空、是否应用配置，避免误操作。
+- **“Erase user data before flashing (factory reset)” is off by default.** Enable
+  it only when you need a factory-fresh unit; the overlay cleanup happens before
+  the new firmware boots.
+- Package SHA256, per-image MD5 read-back and A/B boot-slot verification. Any
+  failure stops the flash and leaves the original firmware bootable.
+- A confirmation dialog lists devices, firmware, wipe and configuration choices
+  before anything is written.
 
-### 03 · 焕然一新的桌面体验
+### 03 · A cleaner desktop experience
 
-- 「设备发现」升级为 **设备库**：扫描、状态刷新、详情、单台烧录集中在一页。
-- 所有密码与令牌输入框增加 **“眼睛”按钮**，一键查看明文，告别反复试错。
-- 应用名称统一为 **reCameraLab**，更简洁、更专业。
+- **Device Library** replaces “Device Discovery”: scan, status refresh, details
+  and single-device flashing in one place.
+- An **eye button** on every password and token field reveals the current value.
+- The application is simply **reCameraLab** — simpler and more professional.
 
 ### 04 · English / 简体中文 / 한국어
 
-- 首次启动默认英文；在 **Settings → Interface language** 中切换语言，
-  重启后整个界面、提示、日志与 CLI 输出同步切换。
-- 457 条界面文案完成英/韩翻译，并对占位符、换行与格式做完整性校验。
-- Qt 标准对话框按钮（确定/取消/是/否）也随语言本地化。
+- First launch defaults to **English**; switch in
+  **Settings → Interface language** and restart to apply it across the UI,
+  dialogs, logs and CLI.
+- 457 strings translated into English and Korean, with placeholder, newline and
+  format validation.
+- Qt standard dialog buttons (OK / Cancel / Yes / No) are localized as well.
 
-### 05 · 三个平台，一个工作流
+### 05 · Three platforms, one workflow
 
-| 平台 | 安装包 |
+| Platform | Package |
 | --- | --- |
 | Ubuntu 22.04+ / Debian | `recameralab_1.0.2_amd64.deb` |
 | Windows x86_64 | `reCameraLab-1.0.2-windows-x86_64.zip` |
 | macOS Apple Silicon | `reCameraLab-1.0.2-macos-arm64.zip` |
 
-Windows / macOS 使用 `psutil` 枚举网卡，Linux 使用 `ip`；设备发现、烧录与
-导出流程在三个平台保持一致。
+Windows and macOS use `psutil` for NIC enumeration; Linux uses `ip`. Discovery,
+flashing and export behave the same on all three.
 
 ---
 
-## 适合谁
+## Who it is for
 
-- **产线 / 代工**：样板机一次配置，整批烧录，节拍可控。
-- **渠道 / 集成商**：按项目预制网络与应用，客户开箱即用。
-- **实验室 / 教育**：批量部署模型与参数，配置零漂移。
-- **售后换机**：刷入同版本固件，配置自动还原。
+- **Production lines / OEMs**: configure a sample once, flash the batch.
+- **Channel partners / integrators**: preload the network and apps per project.
+- **Labs / education**: deploy models and parameters with zero drift.
+- **RMA / replacement**: flash the same firmware; configuration returns.
 
-## 安装
+## Install
 
 ```bash
 # Ubuntu / Debian
@@ -70,46 +78,54 @@ sudo apt install ./recameralab_1.0.2_amd64.deb
 recameralab
 ```
 
-Windows 解压后运行 `reCameraLab.exe`；首次运行如提示 SmartScreen，选择
-“更多信息 → 仍要运行”。
+Windows: unzip and run `reCameraLab.exe`; if SmartScreen appears, choose
+**More info → Run anyway**.
 
-macOS 解压后拖入“应用程序”；未公证构建首次打开请右键 → 打开，或执行：
+macOS: unzip and drag `reCameraLab.app` to Applications. The build is not
+notarized; right-click → Open, or run:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/reCameraLab.app
 ```
 
-## 升级提示
+## Upgrade notes
 
-- 从 v1.0.1 升级：旧版本导出的固件包不含配置；如需配置克隆，请用 v1.0.2
-  重新导出一次。
-- 已有设置与设备列表会自动保留；首次启动语言默认英文，可在设置中切换。
-- 「清空用户数据」默认值变为关闭；依赖旧默认行为的脚本请显式加 `--wipe`。
+- From v1.0.1: packages exported by the old version do not contain the
+  `/userdata` configuration archive. Their built-in rootfs configuration is
+  still applied when flashing. To clone the full runtime configuration,
+  re-export once with v1.0.2.
+- Existing settings and device lists are preserved. The first launch defaults to
+  English; change it in Settings.
+- “Erase user data” now defaults to off. Scripts that relied on the old default
+  should pass `--wipe` explicitly.
 
-## 安全提示
+## Security
 
-含配置的固件包会携带 `/etc/shadow`、SSH host key 与设备登录设置，请像
-对待设备密码一样保管，不要公开上传。开源仓库与发行包中不包含任何设备
-固件或用户配置。
+A configuration-carrying package contains `/etc/shadow`, SSH host keys and
+device login settings. Treat it like a device password and never upload it
+publicly. This repository and its release assets contain no firmware or user
+configuration.
 
-## 已知限制
+## Known limitations
 
-- 面向 SG2002 / eMMC 版 reCamera；分区布局 8M BOOT / 2×512M ROOTFS / USERDATA。
-- USB-NCM 下行约 1 MB/s，导出 512 MB rootfs 约 8–10 分钟；含配置会额外增加
-  时间，可在导出时关闭“包含设备配置”。
-- 配置归档需要设备 `/userdata` 有足够剩余空间；空间不足会提前拒绝。
-- Windows 构建未做代码签名，macOS 构建未做 Apple 公证。
+- Targets SG2002 / eMMC reCamera (8M BOOT / 2×512M ROOTFS / USERDATA).
+- USB-NCM downlink is about 1 MB/s; a 512 MB rootfs export takes 8–10 minutes.
+  Bundling configuration adds time; turn it off when not needed.
+- Configuration archiving needs enough free `/userdata` space; the exporter
+  rejects early when space is insufficient.
+- Windows builds are not code-signed; macOS builds are not notarized.
 
-## 质量保障
+## Quality assurance
 
-- 46 项单元测试，覆盖配置包往返、清空默认值、语言覆盖/占位符、跨平台网卡枚举。
-- 三语离屏 UI 截图与静态文案检查（英文/韩文界面无中文残留）。
-- Linux deb 在本机完成启动与页面渲染验证；Windows / macOS 由 GitHub Actions
-  原生构建，产物已核对架构与依赖。
+- 46 unit tests covering config-package round trips, wipe defaults, translation
+  coverage/placeholders and cross-platform NIC enumeration.
+- Offscreen UI screenshots and static text checks in all three languages.
+- The Linux deb is launched and rendered locally; Windows and macOS are built
+  natively by GitHub Actions, with architecture and dependencies verified.
 
 ---
 
-**完整源码、构建脚本与更新记录：**
+**Source, build scripts and full changelog:**
 https://github.com/RobotXTeam/reCameraLab
 
 MIT License · Made for the reCamera community.
