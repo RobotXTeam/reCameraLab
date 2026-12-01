@@ -382,10 +382,6 @@ class QuickFlashDialog(QDialog):
             "把导出固件时打包的设备配置写入本机，使网络、应用与登录设置"
             "与导出设备完全相同。固件包不含配置时此项不可用。"))
         form.addRow("", self.config_check)
-        self.config_hint = muted("")
-        self.config_hint.setWordWrap(True)
-        self.config_hint.setVisible(False)
-        form.addRow("", self.config_hint)
         self.wipe_check.toggled.connect(self._update_config_availability)
         self.pkg_combo.currentIndexChanged.connect(self._update_config_availability)
         self.backup_check = QCheckBox(tr("烧录前备份原机 fip / boot"))
@@ -466,19 +462,9 @@ class QuickFlashDialog(QDialog):
         return self.state.library.by_id(ident) if ident else None
 
     def _update_config_availability(self, *_args) -> None:
-        pkg = self._current_package()
-        has_config = bool(pkg is not None and pkg.has_config)
         wipe = self.wipe_check.isChecked()
-        self.config_check.setEnabled(has_config and not wipe)
-        if has_config and not wipe:
-            self.config_check.setChecked(True)
-            self.config_hint.setText("")
-        else:
-            self.config_check.setChecked(False)
-            self.config_hint.setText(
-                tr("已选择恢复出厂设置，不应用固件配置。") if wipe else
-                tr("当前固件包不含设备配置；用本版本重新导出固件即可包含。"))
-        self.config_hint.setVisible(bool(self.config_hint.text()))
+        self.config_check.setEnabled(not wipe)
+        self.config_check.setChecked(not wipe)
 
     def _update_start_enabled(self) -> None:
         self.start_btn.setEnabled(
