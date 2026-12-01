@@ -4,11 +4,19 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(__file__).resolve().parent.parent
+# --demo injects fake devices/logs; isolate it from the real config so a
+# screenshot run can never overwrite devices.json.
+_DEMO_HOME = None
+if "--demo" in sys.argv and "RECAMERALAB_HOME" not in os.environ:
+    _DEMO_HOME = tempfile.mkdtemp(prefix="recameralab-demo-")
+    os.environ["RECAMERALAB_HOME"] = _DEMO_HOME
 sys.path.insert(0, str(ROOT))
 
 from PyQt5.QtCore import QEventLoop, QTimer  # noqa: E402
@@ -39,6 +47,13 @@ def main() -> int:
     ap.add_argument("--demo", action="store_true",
                     help="replace saved devices/logs with anonymized demo data")
     args = ap.parse_args()
+
+    if args.demo:
+        from recameralab.config import CONFIG_DIR
+        for name in ("library.json", "settings.json"):
+            source = ROOT / "config" / name
+            if source.is_file():
+                shutil.copy2(source, CONFIG_DIR / name)
 
     out = Path(args.out) / args.lang
     out.mkdir(parents=True, exist_ok=True)
@@ -101,6 +116,8 @@ def main() -> int:
         print("saved", out / "github.png")
         dlg.close()
     window.close()
+    if _DEMO_HOME:
+        shutil.rmtree(_DEMO_HOME, ignore_errors=True)
     return 0
 
 

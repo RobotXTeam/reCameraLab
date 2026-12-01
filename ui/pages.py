@@ -75,6 +75,7 @@ def _table(headers: list[str]) -> QTableWidget:
     table.setAlternatingRowColors(True)
     table.setShowGrid(False)
     table.horizontalHeader().setHighlightSections(False)
+    table.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
     table.horizontalHeader().setStretchLastSection(True)
     table.verticalHeader().setDefaultSectionSize(40)
     table.verticalHeader().setMinimumSectionSize(38)
@@ -117,12 +118,10 @@ class DiscoveryPage(QWidget):
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
 
-        header, right = page_header(
-            tr("设备库"),
-            tr("扫描指定网卡，管理设备并可查看详情或单台烧录"),
-        )
+        header, right = page_header(tr("设备库"))
         self.iface_btn = QToolButton()
         self.iface_btn.setObjectName("ifaceSelect")
+        self.iface_btn.setMinimumWidth(200)
         self.iface_btn.setPopupMode(QToolButton.InstantPopup)
         self.iface_btn.setToolTip(tr("选择要扫描的网卡（按网卡所在 /24 网段探测）"))
         self.iface_menu = QMenu(self.iface_btn)
@@ -184,7 +183,6 @@ class DiscoveryPage(QWidget):
         footer.addWidget(self.clear_all)
         footer.addWidget(self.remove_btn)
         footer.addStretch(1)
-        footer.addWidget(muted(tr("提示：改密码请用该行“烧录”弹窗，或“批量烧录 → 默认凭据”")))
         card.body().addLayout(footer)
         root.addWidget(card, 1)
 
@@ -700,10 +698,7 @@ class FirmwarePage(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
-        header, right = page_header(
-            tr("固件库"),
-            tr("管理本地固件包，或从 GitHub 获取官方最新 reCamera-OS 固件"),
-        )
+        header, right = page_header(tr("固件库"))
         self.import_btn = primary_button(tr("导入本地固件"))
         self.import_btn.clicked.connect(self.import_local)
         self.gh_btn = button(tr("从 GitHub 获取"))
@@ -1028,10 +1023,7 @@ class FlashPage(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
-        header, right = page_header(
-            tr("批量烧录"),
-            tr("选择固件和在线设备，一键完成固件写入、校验与重启切换"),
-        )
+        header, right = page_header(tr("批量烧录"))
         self.cred_btn = button(tr("默认凭据"))
         self.cred_btn.setToolTip(
             tr("修改默认用户名/密码（与设置页同步），可同时应用到当前设备列表"))
@@ -1398,10 +1390,7 @@ class ExportPage(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
-        header, right = page_header(
-            tr("固件导出"),
-            tr("连接设备并抽取当前运行的 fip / boot / rootfs，生成可再次烧录的 OTA 固件包"),
-        )
+        header, right = page_header(tr("固件导出"))
         right.addStretch(1)
         root.addWidget(header)
 
@@ -1636,7 +1625,7 @@ class LogPage(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
-        header, right = page_header(tr("运行日志"), tr("记录扫描、烧录、导出与设置变更"))
+        header, right = page_header(tr("运行日志"))
         clear = button(tr("清空显示"))
         clear.clicked.connect(lambda: self.text.clear())
         open_dir = button(tr("打开日志文件"))
@@ -1673,7 +1662,7 @@ class SettingsPage(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(28, 24, 28, 20)
         root.setSpacing(16)
-        header, right = page_header(tr("设置"), tr("默认凭据、并发与网络参数"))
+        header, right = page_header(tr("设置"))
         root.addWidget(header)
 
         card = Card(tr("基础设置"))

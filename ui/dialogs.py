@@ -337,14 +337,6 @@ class QuickFlashDialog(QDialog):
         title = QLabel(tr('烧录设备 · {0}').format(self.device.ip))
         title.setObjectName("pageTitle")
         root.addWidget(title)
-        info = self.device.model or "reCamera"
-        if self.device.version:
-            info += tr(' · 当前版本 {0}').format(self.device.version)
-        if self.device.sn:
-            info += f" · SN {self.device.sn}"
-        root.addWidget(muted(info))
-        root.addWidget(muted(
-            tr("只烧录这一台设备，不会跳转到批量烧录；登录凭据默认填入设置页的默认值，可直接修改。")))
         if not self.device.online:
             warn = QLabel(tr("注意：设备当前标记为离线，烧录会先尝试连接；若不可达将直接失败。"))
             warn.setWordWrap(True)

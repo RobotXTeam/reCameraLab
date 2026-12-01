@@ -146,7 +146,7 @@ def label(text: str, kind: str = "") -> QLabel:
     return lab
 
 
-def page_header(title: str, subtitle: str) -> tuple[QWidget, QHBoxLayout]:
+def page_header(title: str, subtitle: str = "") -> tuple[QWidget, QHBoxLayout]:
     widget = QWidget()
     outer = QHBoxLayout(widget)
     outer.setContentsMargins(0, 0, 0, 0)
@@ -155,11 +155,12 @@ def page_header(title: str, subtitle: str) -> tuple[QWidget, QHBoxLayout]:
     text_box.setSpacing(2)
     t = QLabel(title)
     t.setObjectName("pageTitle")
-    s = QLabel(subtitle)
-    s.setObjectName("pageSub")
-    s.setWordWrap(True)
     text_box.addWidget(t)
-    text_box.addWidget(s)
+    if subtitle:
+        s = QLabel(subtitle)
+        s.setObjectName("pageSub")
+        s.setWordWrap(True)
+        text_box.addWidget(s)
     outer.addLayout(text_box)
     outer.addStretch(1)
     return widget, outer

@@ -11,6 +11,8 @@
 
 ![reCameraLab 设备库](docs/screenshots/en/discovery.png)
 
+*界面演示（示例数据；实际运行时显示设备的真实 IP、型号与 SN）。*
+
 ## 为什么选择 reCameraLab
 
 传统批量部署的痛点不是“刷固件”，而是刷完之后还要逐台登录、改网络、装应用、
@@ -193,7 +195,7 @@ git tag v1.0.2 && git push origin v1.0.2
 
 ```bash
 python3 -m unittest discover -s tests        # 46 项
-python3 scripts/i18n_inventory.py --check    # 466/466 三语覆盖
+python3 scripts/i18n_inventory.py --check    # 457/457 三语覆盖
 python3 scripts/screenshots.py --lang en --demo
 ```
 
