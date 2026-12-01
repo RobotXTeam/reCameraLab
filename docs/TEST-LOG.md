@@ -28,7 +28,7 @@
 | 配置归档安全 | PASS（代码审查）：先解压到 `/userdata/.recameralab-config` 校验，成功后才替换旧 overlay/config；失败中止且保留原配置 |
 | deb 构建 | PASS：PyInstaller onedir + dpkg-deb，58 MB，control 依赖完整；打包后的二进制离屏启动成功 |
 | Windows / macOS 构建 | 由 GitHub Actions 构建；本机无法运行验证（见 release 资产） |
-| 单元测试 | PASS：41 项（含 i18n 覆盖/占位符/换行、配置包往返、清空默认值） |
+| 单元测试 | PASS：46 项（含 i18n 覆盖/占位符/换行、配置包往返、清空默认值） |
 | 三语言离屏截图 | PASS（`docs/screenshots/en|zh|ko/`） |
 
 ## v1.0.1 改版回归（2026-11-30）
