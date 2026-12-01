@@ -12,7 +12,7 @@ from PyQt5.QtWidgets import QApplication
 from recameralab.config import Settings
 from recameralab.i18n import set_language
 from ui.main_window import MainWindow
-from ui.theme import build_qss
+from ui.theme import ASSETS, build_qss
 
 _FONT_FAMILY = {
     "zh": "Noto Sans CJK SC",
@@ -29,10 +29,13 @@ def install_qt_translator(app: QApplication, language: str) -> None:
              else ["qtbase_zh_CN", "qtbase_zh"])
     path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
     translator = QTranslator(app)
-    for name in names:
-        if translator.load(name, path):
-            app.installTranslator(translator)
-            return
+    # Some PyQt5 wheels (notably Windows) omit qtbase_zh_CN.qm; the two files
+    # we need are shipped in assets/ so every platform localises consistently.
+    for directory in (ASSETS, path):
+        for name in names:
+            if translator.load(name, directory):
+                app.installTranslator(translator)
+                return
 
 
 def main(argv: list[str] | None = None) -> int:
