@@ -1065,6 +1065,10 @@ class FlashPage(QWidget):
             "把导出固件时打包的设备配置写入本机，使烧录后的网络、应用与登录设置"
             "与导出设备完全相同。固件包不含配置时此项不可用。"))
         form.addRow("", self.config_check)
+        self.config_hint = muted("")
+        self.config_hint.setWordWrap(True)
+        self.config_hint.setVisible(False)
+        form.addRow("", self.config_hint)
         self.wipe_check.toggled.connect(self._on_wipe_toggled)
         self.pkg_combo.currentIndexChanged.connect(self._update_config_availability)
         self.backup_check = QCheckBox(tr("烧录前备份原机 fip / boot"))
@@ -1180,8 +1184,13 @@ class FlashPage(QWidget):
         self.config_check.setEnabled(has_config and not wipe)
         if has_config and not wipe:
             self.config_check.setChecked(True)
+            self.config_hint.setText("")
         else:
             self.config_check.setChecked(False)
+            self.config_hint.setText(
+                tr("已选择恢复出厂设置，不应用固件配置。") if wipe else
+                tr("当前固件包不含设备配置；用本版本重新导出固件即可包含。"))
+        self.config_hint.setVisible(bool(self.config_hint.text()))
 
     def edit_defaults(self) -> None:
         """Edit the shared default credentials from the batch-flash page."""

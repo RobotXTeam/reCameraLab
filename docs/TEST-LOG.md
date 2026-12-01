@@ -18,7 +18,7 @@
 | 设备发现更名设备库 | PASS：侧栏、页标题、空列表提示与导出页提示均已更新 |
 | 固件导出 IP 默认值 | PASS（离屏）：首次打开预填 192.168.42.1 且为灰色；编辑/选择设备后恢复黑色 |
 | 应用名称 | PASS：窗口、侧栏、deb 桌面入口均为 reCameraLab，无中文后缀 |
-| 语言选择 | PASS（离屏 3 语言）：英文/韩文界面静态文本无中文残留（仅语言下拉保留“简体中文”原生名称）；中文界面保持原文；`i18n_inventory --check` 457/457 覆盖 |
+| 语言选择 | PASS（离屏 3 语言）：英文/韩文界面静态文本无中文残留（仅语言下拉保留“简体中文”原生名称）；中文界面保持原文；`i18n_inventory --check` 459/459 覆盖 |
 | 语言持久化 | PASS（单元）：`Settings.language` 默认 en，zh/ko/en 归一化；保存后重启应用生效 |
 | 密码明文眼睛 | PASS（离屏）：全部 6 处密码/令牌字段使用 PasswordLineEdit，点击切换 EchoMode |
 | 清空用户数据默认值 | PASS（单元）：`Settings.wipe_userdata=False`、`Flasher(wipe_userdata=False)`、CLI 需显式 `--wipe` |

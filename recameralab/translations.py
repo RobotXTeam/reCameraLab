@@ -7,6 +7,8 @@ from __future__ import annotations
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
+        "已选择恢复出厂设置，不应用固件配置。": "Factory reset is selected, so the firmware configuration will not be applied.",
+        "当前固件包不含设备配置；用本版本重新导出固件即可包含。": "This firmware package has no device configuration. Re-export it with this version to include the configuration.",
         "清理残余用户数据": "Cleaning up remaining user data",
         "不应用固件包内的设备配置": "Do not apply the device configuration inside the firmware package",
         "不打包设备配置（只导出三个系统镜像）": "Do not package the device configuration (export only the three system images)",
@@ -466,6 +468,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "当前阶段": "Current stage"
     },
     "ko": {
+        "已选择恢复出厂设置，不应用固件配置。": "출하 설정으로 초기화를 선택했으므로 펌웨어 구성을 적용하지 않습니다.",
+        "当前固件包不含设备配置；用本版本重新导出固件即可包含。": "이 펌웨어 패키지에는 장치 구성이 없습니다. 이 버전으로 다시 내보내면 구성이 포함됩니다.",
         "清理残余用户数据": "남은 사용자 데이터 정리 중",
         "不应用固件包内的设备配置": "펌웨어 패키지의 장치 구성을 적용하지 않습니다",
         "不打包设备配置（只导出三个系统镜像）": "장치 구성을 패키징하지 않습니다(시스템 이미지 3개만 내보내기)",
