@@ -26,10 +26,21 @@ COLORS = {
     "sidebar": "#FFFFFF",
 }
 
-QSS = f"""
+FONT_STACKS = {
+    "zh": '"Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", '
+          '"PingFang SC", "Segoe UI", sans-serif',
+    "en": '"Noto Sans", "Segoe UI", "Helvetica Neue", "Noto Sans CJK SC", '
+          '"Arial", sans-serif',
+    "ko": '"Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", '
+          '"Noto Sans", "Segoe UI", sans-serif',
+}
+
+
+def build_qss(language: str = "zh") -> str:
+    font_stack = FONT_STACKS.get(language, FONT_STACKS["zh"])
+    return f"""
 * {{
-    font-family: "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei",
-                 "PingFang SC", "Segoe UI", sans-serif;
+    font-family: {font_stack};
     font-size: 13px;
     color: {COLORS['text']};
 }}
@@ -243,3 +254,6 @@ def pill_qss(kind: str) -> str:
         f"background: {bg}; color: {fg}; border-radius: 9px;"
         f"padding: 2px 9px; font-size: 11px; font-weight: 600;"
     )
+
+
+QSS = build_qss("zh")

@@ -1,6 +1,8 @@
 """QThread workers that keep long-running work off the UI thread."""
 from __future__ import annotations
 
+from recameralab.i18n import tr
+
 import threading
 import traceback
 from pathlib import Path
@@ -107,9 +109,10 @@ class FlashWorker(QThread):
             flasher = Flasher(
                 self.device,
                 self.package,
-                wipe_userdata=self.options.get("wipe", True),
+                wipe_userdata=self.options.get("wipe", False),
                 keep_backup=self.options.get("backup", True),
                 quiesce=self.options.get("quiesce", True),
+                apply_config=self.options.get("apply_config", True),
                 ssh_timeout=self.options.get("ssh_timeout", 15.0),
                 command_timeout=self.options.get("command_timeout", 900.0),
                 progress=lambda p, t: self.progress.emit(self.device.ip, p, t),
@@ -120,7 +123,7 @@ class FlashWorker(QThread):
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
             result = FlashResult(ip=self.device.ip, ok=False,
-                                 message=f"未预期错误: {exc}")
+                                 message=tr('未预期错误: {0}').format(exc))
         self.done.emit(result)
 
 
@@ -156,7 +159,7 @@ class FlashManager(QObject):
             worker.log.connect(self.log)
             worker.done.connect(self._on_done)
             self._queue.append(worker)
-        self.log.emit(f"开始批量烧录：{len(devices)} 台设备，固件 {package.name}")
+        self.log.emit(tr('开始批量烧录：{0} 台设备，固件 {1}').format(len(devices), package.name))
         self._pump()
 
     def _pump(self) -> None:
@@ -180,7 +183,7 @@ class FlashManager(QObject):
         for worker in self._queue:
             worker.cancel()
         self._queue = []
-        self.log.emit("已请求取消批量烧录")
+        self.log.emit(tr("已请求取消批量烧录"))
 
 
 class ExportWorker(QThread):
@@ -188,10 +191,12 @@ class ExportWorker(QThread):
     log = pyqtSignal(str)
     done = pyqtSignal(object)
 
-    def __init__(self, device: Device, output_dir: Path | None, parent=None) -> None:
+    def __init__(self, device: Device, output_dir: Path | None,
+                 include_config: bool = True, parent=None) -> None:
         super().__init__(parent)
         self.device = device
         self.output_dir = output_dir
+        self.include_config = include_config
         self._cancel = threading.Event()
 
     def cancel(self) -> None:
@@ -201,6 +206,7 @@ class ExportWorker(QThread):
         exp = Exporter(
             self.device,
             output_dir=self.output_dir,
+            include_config=self.include_config,
             progress=lambda p, t: self.progress.emit(p, t),
             log=lambda m: self.log.emit(m),
             cancel=self._cancel.is_set,
@@ -245,7 +251,7 @@ class DownloadWorker(QThread):
         try:
             gh = GitHubClient(self.settings.github_repo, self.settings.github_token,
                               self.settings.proxy)
-            self.log.emit(f"下载 {self.asset['name']} …")
+            self.log.emit(tr('下载 {0} …').format(self.asset['name']))
             path = gh.download_asset(
                 self.asset,
                 progress=lambda d, t: self.progress.emit(d, t),

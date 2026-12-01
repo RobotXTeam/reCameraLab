@@ -5,12 +5,34 @@ from __future__ import annotations
 import argparse
 import sys
 
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import QLibraryInfo, QTranslator, Qt, QTimer
 from PyQt5.QtGui import QFont
 from PyQt5.QtWidgets import QApplication
 
+from recameralab.config import Settings
+from recameralab.i18n import set_language
 from ui.main_window import MainWindow
-from ui.theme import QSS
+from ui.theme import build_qss
+
+_FONT_FAMILY = {
+    "zh": "Noto Sans CJK SC",
+    "en": "Noto Sans",
+    "ko": "Noto Sans CJK KR",
+}
+
+
+def install_qt_translator(app: QApplication, language: str) -> None:
+    """Localise Qt's own standard buttons/dialog labels (Yes/No/OK/Cancel)."""
+    if language == "en":
+        return
+    names = (["qtbase_ko", "qtbase_ko_KR"] if language == "ko"
+             else ["qtbase_zh_CN", "qtbase_zh"])
+    path = QLibraryInfo.location(QLibraryInfo.TranslationsPath)
+    translator = QTranslator(app)
+    for name in names:
+        if translator.load(name, path):
+            app.installTranslator(translator)
+            return
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,15 +42,20 @@ def main(argv: list[str] | None = None) -> int:
                         choices=["discovery", "firmware", "flash", "export",
                                  "logs", "settings"])
     parser.add_argument("--size", default="1380x880", help="WxH")
+    parser.add_argument("--lang", choices=["en", "zh", "ko"],
+                        help="override the language from settings (for tests)")
     args, qt_args = parser.parse_known_args(argv)
+
+    language = set_language(args.lang or Settings.load().language)
 
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
     app = QApplication(sys.argv[:1] + qt_args)
     app.setApplicationName("reCameraLab")
     app.setStyle("Fusion")
-    app.setFont(QFont("Noto Sans CJK SC", 10))
-    app.setStyleSheet(QSS)
+    app.setFont(QFont(_FONT_FAMILY.get(language, "Noto Sans"), 10))
+    app.setStyleSheet(build_qss(language))
+    install_qt_translator(app, language)
 
     window = MainWindow()
     window.go_to(args.page)

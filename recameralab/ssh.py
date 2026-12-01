@@ -5,6 +5,8 @@ Only password authentication is used: the factory images expose the
 """
 from __future__ import annotations
 
+from .i18n import tr
+
 import logging
 import os
 import shlex
@@ -63,11 +65,11 @@ class DeviceSession:
                 look_for_keys=False,
             )
         except paramiko.AuthenticationException as exc:
-            raise SSHError("用户名或密码错误") from exc
+            raise SSHError(tr("用户名或密码错误")) from exc
         except (socket.timeout, OSError) as exc:
-            raise SSHError(f"无法连接设备 {self.host}: {exc}") from exc
+            raise SSHError(tr('无法连接设备 {0}: {1}').format(self.host, exc)) from exc
         except paramiko.SSHException as exc:
-            raise SSHError(f"SSH 协商失败: {exc}") from exc
+            raise SSHError(tr('SSH 协商失败: {0}').format(exc)) from exc
         self.client = client
         try:
             self.sftp = client.open_sftp()
@@ -104,13 +106,13 @@ class DeviceSession:
     ) -> tuple[int, str, str]:
         """Run a command as the login user."""
         if not self.client:
-            raise SSHError("SSH 未连接")
+            raise SSHError(tr("SSH 未连接"))
         stdin, stdout, stderr = self.client.exec_command(cmd, timeout=timeout)
         out = stdout.read().decode("utf-8", "replace")
         err = stderr.read().decode("utf-8", "replace")
         rc = stdout.channel.recv_exit_status()
         if check and rc != 0:
-            raise SSHError(f"命令失败 ({rc}): {cmd}\n{err.strip() or out.strip()}")
+            raise SSHError(tr('命令失败 ({0}): {1}\n{2}').format(rc, cmd, err.strip() or out.strip()))
         return rc, out, err
 
     def sudo(
@@ -121,7 +123,7 @@ class DeviceSession:
     ) -> tuple[int, str, str]:
         """Run a command through ``sudo -S`` using the login password."""
         if not self.client:
-            raise SSHError("SSH 未连接")
+            raise SSHError(tr("SSH 未连接"))
         full = "sudo -S -p '' sh -c " + shlex.quote(cmd)
         stdin, stdout, stderr = self.client.exec_command(full, timeout=timeout)
         try:
@@ -133,7 +135,7 @@ class DeviceSession:
         err = stderr.read().decode("utf-8", "replace")
         rc = stdout.channel.recv_exit_status()
         if check and rc != 0:
-            raise SSHError(f"sudo 命令失败 ({rc}): {cmd}\n{err.strip() or out.strip()}")
+            raise SSHError(tr('sudo 命令失败 ({0}): {1}\n{2}').format(rc, cmd, err.strip() or out.strip()))
         return rc, out, err
 
     def has_sudo(self) -> bool:
@@ -156,7 +158,7 @@ class DeviceSession:
         byte-level progress while a multi-hundred-MB image is written.
         """
         if not self.client:
-            raise SSHError("SSH 未连接")
+            raise SSHError(tr("SSH 未连接"))
         full = "sudo -S -p '' sh -c " + shlex.quote(cmd)
         stdin, stdout, stderr = self.client.exec_command(full, timeout=timeout)
         try:
@@ -174,7 +176,7 @@ class DeviceSession:
                     ch.close()
                 except Exception:
                     pass
-                raise SSHError("用户已取消")
+                raise SSHError(tr("用户已取消"))
             progressed = False
             try:
                 if ch.recv_ready():
@@ -207,13 +209,13 @@ class DeviceSession:
         cancel: Optional[Callable[[], bool]] = None,
     ) -> None:
         if not self.sftp:
-            raise SSHError("SFTP 不可用")
+            raise SSHError(tr("SFTP 不可用"))
         local = str(local)
         total = os.path.getsize(local)
 
         def _cb(done: int, _total: int) -> None:
             if cancel and cancel():
-                raise SSHError("用户已取消")
+                raise SSHError(tr("用户已取消"))
             if progress:
                 progress(done, total)
 
@@ -233,7 +235,7 @@ class DeviceSession:
         SoCs; a raw exec channel sustains several times the throughput.
         """
         if not self.client:
-            raise SSHError("SSH 未连接")
+            raise SSHError(tr("SSH 未连接"))
         local = str(local)
         total = os.path.getsize(local)
         cmd = "cat > " + shlex.quote(remote)
@@ -243,7 +245,7 @@ class DeviceSession:
             with open(local, "rb") as fh:
                 while True:
                     if cancel and cancel():
-                        raise SSHError("用户已取消")
+                        raise SSHError(tr("用户已取消"))
                     chunk = fh.read(256 * 1024)
                     if not chunk:
                         break
@@ -260,7 +262,7 @@ class DeviceSession:
         rc = stdout.channel.recv_exit_status()
         err = stderr.read().decode("utf-8", "replace")
         if rc != 0:
-            raise SSHError(f"上传失败 ({rc}): {err.strip()}")
+            raise SSHError(tr('上传失败 ({0}): {1}').format(rc, err.strip()))
         if progress:
             progress(total, total)
         return written
@@ -274,7 +276,7 @@ class DeviceSession:
         total_size: Optional[int] = None,
     ) -> None:
         if not self.sftp:
-            raise SSHError("SFTP 不可用")
+            raise SSHError(tr("SFTP 不可用"))
         local = str(local)
         if total_size is None:
             try:
@@ -284,7 +286,7 @@ class DeviceSession:
 
         def _cb(done: int, _total: int) -> None:
             if cancel and cancel():
-                raise SSHError("用户已取消")
+                raise SSHError(tr("用户已取消"))
             if progress:
                 progress(done, total_size or _total)
 
@@ -304,7 +306,7 @@ class DeviceSession:
         Used to dump raw eMMC partitions without staging them on the device.
         """
         if not self.client:
-            raise SSHError("SSH 未连接")
+            raise SSHError(tr("SSH 未连接"))
         full = "sudo -S -p '' sh -c " + shlex.quote(cmd)
         stdin, stdout, stderr = self.client.exec_command(full, timeout=timeout)
         try:
@@ -318,7 +320,7 @@ class DeviceSession:
         with open(local, "wb") as fh:
             while True:
                 if cancel and cancel():
-                    raise SSHError("用户已取消")
+                    raise SSHError(tr("用户已取消"))
                 chunk = stdout.channel.recv(262144)
                 if not chunk:
                     break
@@ -333,7 +335,7 @@ class DeviceSession:
         rc = stdout.channel.recv_exit_status()
         err = stderr.read().decode("utf-8", "replace")
         if rc != 0:
-            raise SSHError(f"设备读取失败 ({rc}): {err.strip()}")
+            raise SSHError(tr('设备读取失败 ({0}): {1}').format(rc, err.strip()))
         return written
 
     # ------------------------------------------------------------------- misc
@@ -346,7 +348,7 @@ class DeviceSession:
             f"sha256sum {shlex.quote(path)} 2>/dev/null", timeout=timeout
         )
         if rc != 0 or not out.strip():
-            raise SSHError(f"设备端校验失败: {err.strip()}")
+            raise SSHError(tr('设备端校验失败: {0}').format(err.strip()))
         return out.split()[0]
 
     def file_md5_of_device(self, dev: str, size: int, timeout: float = 900.0) -> str:
@@ -354,5 +356,5 @@ class DeviceSession:
             f"head -c {int(size)} {shlex.quote(dev)} | md5sum", timeout=timeout
         )
         if rc != 0 or not out.strip():
-            raise SSHError(f"读取 {dev} 校验失败: {err.strip()}")
+            raise SSHError(tr('读取 {0} 校验失败: {1}').format(dev, err.strip()))
         return out.split()[0]

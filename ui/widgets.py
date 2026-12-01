@@ -3,18 +3,21 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QColor
+from PyQt5.QtCore import QPointF, Qt
+from PyQt5.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QSizePolicy,
     QStyledItemDelegate,
     QVBoxLayout,
     QWidget,
 )
+
+from recameralab.i18n import tr
 
 from .theme import COLORS, pill_qss
 
@@ -82,9 +85,11 @@ class Pill(QLabel):
         super().__init__(text, parent)
         self.setAlignment(Qt.AlignCenter)
         self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+        self.kind = kind
         self.set_kind(kind)
 
     def set_kind(self, kind: str) -> None:
+        self.kind = kind
         self.setStyleSheet(pill_qss(kind))
 
     def set_status(self, text: str, kind: str) -> None:
@@ -152,6 +157,7 @@ def page_header(title: str, subtitle: str) -> tuple[QWidget, QHBoxLayout]:
     t.setObjectName("pageTitle")
     s = QLabel(subtitle)
     s.setObjectName("pageSub")
+    s.setWordWrap(True)
     text_box.addWidget(t)
     text_box.addWidget(s)
     outer.addLayout(text_box)
@@ -182,3 +188,45 @@ def muted(text: str) -> QLabel:
     lab = QLabel(text)
     lab.setObjectName("muted")
     return lab
+
+def _eye_icon(visible: bool) -> QIcon:
+    """Draw a small eye (open when the password is visible, slashed when hidden)."""
+    size = 40
+    pix = QPixmap(size, size)
+    pix.fill(Qt.transparent)
+    painter = QPainter(pix)
+    painter.setRenderHint(QPainter.Antialiasing)
+    grey = QColor(COLORS["text_secondary"])
+    painter.setPen(QPen(grey, 2.6))
+    painter.setBrush(Qt.NoBrush)
+    path = QPainterPath()
+    path.moveTo(6, 20)
+    path.quadTo(20, 7, 34, 20)
+    path.quadTo(20, 33, 6, 20)
+    painter.drawPath(path)
+    painter.setBrush(grey)
+    painter.setPen(Qt.NoPen)
+    painter.drawEllipse(QPointF(20, 20), 4.8, 4.8)
+    if not visible:
+        painter.setPen(QPen(QColor(COLORS["danger"]), 3.2))
+        painter.drawLine(8, 32, 32, 8)
+    painter.end()
+    return QIcon(pix)
+
+
+class PasswordLineEdit(QLineEdit):
+    """Password field with a click-to-reveal eye button."""
+
+    def __init__(self, text: str = "", parent=None) -> None:
+        super().__init__(text, parent)
+        self.setEchoMode(QLineEdit.Password)
+        self._eye = self.addAction(_eye_icon(False), QLineEdit.TrailingPosition)
+        self._eye.setToolTip(tr("显示密码"))
+        self._eye.triggered.connect(self.toggle_visibility)
+
+    def toggle_visibility(self) -> None:
+        showing = self.echoMode() == QLineEdit.Normal
+        self.setEchoMode(QLineEdit.Password if showing else QLineEdit.Normal)
+        now_visible = self.echoMode() == QLineEdit.Normal
+        self._eye.setIcon(_eye_icon(now_visible))
+        self._eye.setToolTip(tr("隐藏密码") if now_visible else tr("显示密码"))

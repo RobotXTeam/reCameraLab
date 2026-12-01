@@ -1,6 +1,8 @@
 """LAN discovery and device probing for reCamera units."""
 from __future__ import annotations
 
+from .i18n import tr
+
 import concurrent.futures as futures
 import ipaddress
 import json
@@ -8,6 +10,7 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Iterable, Optional
@@ -92,20 +95,20 @@ class LocalInterface:
     def kind_label(self) -> str:
         return {
             "wifi": "Wi-Fi",
-            "ethernet": "有线网口",
-            "usb": "USB 网口",
-            "virtual": "虚拟网卡",
-        }.get(self.kind, "网卡")
+            "ethernet": tr("有线网口"),
+            "usb": tr("USB 网口"),
+            "virtual": tr("虚拟网卡"),
+        }.get(self.kind, tr("网卡"))
 
     @property
     def short_label(self) -> str:
-        return f"{self.kind_label}（{self.name}）"
+        return f"{self.kind_label} ({self.name})"
 
     @property
     def label(self) -> str:
         suffix = ""
         if self.state in ("down", "notpresent", "lowerlayerdown"):
-            suffix = "（未连接）"
+            suffix = tr("（未连接）")
         return f"{self.short_label} {self.ip}/{self.prefix}{suffix}"
 
     @property
@@ -127,6 +130,69 @@ def _iface_kind(name: str) -> str:
     return "virtual"
 
 
+def _iface_kind_cross_platform(name: str) -> str:
+    low = name.lower()
+    if any(k in low for k in ("wi-fi", "wifi", "wlan", "wireless", "无线")):
+        return "wifi"
+    if any(k in low for k in ("usb", "rndis", "ncm", "enx")):
+        return "usb"
+    if any(k in low for k in (
+            "vmware", "virtualbox", "vethernet", "hyper-v", "utun", "tun",
+            "tap", "vpn", "zerotier", "tailscale", "docker", "bridge")):
+        return "virtual"
+    if any(k in low for k in ("ethernet", "以太", "local area connection")):
+        return "ethernet"
+    if low.startswith(("en", "eth")):
+        return "ethernet"
+    return "virtual"
+
+
+def _local_interfaces_psutil(psutil_mod=None) -> list[LocalInterface]:
+    """Cross-platform interface enumeration for Windows and macOS.
+
+    Windows and macOS do not ship iproute2; psutil is bundled with the
+    desktop builds so the same discovery workflow works on all three OSes.
+    """
+    if psutil_mod is None:
+        import psutil as psutil_mod
+    try:
+        addrs = psutil_mod.net_if_addrs()
+        stats = psutil_mod.net_if_stats()
+    except Exception:
+        return []
+    link_family = getattr(psutil_mod, "AF_LINK", object())
+    result: list[LocalInterface] = []
+    for name, entries in addrs.items():
+        kind = _iface_kind_cross_platform(name)
+        mac = ""
+        for entry in entries:
+            if getattr(entry, "family", None) == link_family and entry.address:
+                mac = str(entry.address).replace("-", ":").lower()
+                break
+        for entry in entries:
+            if getattr(entry, "family", None) != socket.AF_INET:
+                continue
+            ip = str(entry.address or "")
+            netmask = str(getattr(entry, "netmask", "") or "")
+            if not ip or ip.startswith(("127.", "169.254.")):
+                continue
+            if not netmask:
+                continue
+            try:
+                prefix = ipaddress.IPv4Network(f"0.0.0.0/{netmask}").prefixlen
+            except ValueError:
+                continue
+            if prefix >= 31:
+                continue
+            up = bool(getattr(stats.get(name), "isup", True))
+            result.append(LocalInterface(
+                name=name, ip=ip, prefix=prefix, kind=kind,
+                state="up" if up else "down", mac=mac))
+    order = {"ethernet": 0, "usb": 1, "wifi": 2, "virtual": 3}
+    result.sort(key=lambda i: (order.get(i.kind, 9), i.name, i.ip))
+    return result
+
+
 def local_interfaces() -> list[LocalInterface]:
     """Return usable local IPv4 interfaces, one entry per address.
 
@@ -134,6 +200,8 @@ def local_interfaces() -> list[LocalInterface]:
     everything else (including VPN adapters) is returned so the UI can offer
     an explicit choice.  Callers may filter with ``is_physical``.
     """
+    if sys.platform == "darwin" or sys.platform.startswith("win"):
+        return _local_interfaces_psutil()
     out = _run(["ip", "-4", "-o", "addr", "show"])
     seen: set[str] = set()
     result: list[LocalInterface] = []

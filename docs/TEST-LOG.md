@@ -2,10 +2,34 @@
 
 测试设备：
 - 192.168.42.1（USB-NCM 直连），Seeed reCamera，Basic WiFi 8G (OV5647)，
-  SN 102991896244400115，eMMC 8 GB
+  SN 1029…0115，eMMC 8 GB
 - 对照设备：192.168.2.112（局域网），Basic 64G (GC2053)
 
 测试时间：2026-11-28
+
+## v1.0.2 改版回归（2026-12-01）
+
+本轮以静态代码审查、单元测试与离屏 UI 验证为主。**测试时设备不在线**
+（192.168.42.1 / 192.168.2.112 均不可达），因此配置克隆与清空顺序未做
+新的实机烧录；实机烧录主链路沿用下方 T3 的 v1.0.1 回归。
+
+| 用例 | 结果 |
+| --- | --- |
+| 设备发现更名设备库 | PASS：侧栏、页标题、空列表提示与导出页提示均已更新 |
+| 固件导出 IP 默认值 | PASS（离屏）：首次打开预填 192.168.42.1 且为灰色；编辑/选择设备后恢复黑色 |
+| 应用名称 | PASS：窗口、侧栏、deb 桌面入口均为 reCameraLab，无中文后缀 |
+| 语言选择 | PASS（离屏 3 语言）：英文/韩文界面静态文本无中文残留（仅语言下拉保留“简体中文”原生名称）；中文界面保持原文；`i18n_inventory --check` 465/465 覆盖 |
+| 语言持久化 | PASS（单元）：`Settings.language` 默认 en，zh/ko/en 归一化；保存后重启应用生效 |
+| 密码明文眼睛 | PASS（离屏）：全部 6 处密码/令牌字段使用 PasswordLineEdit，点击切换 EchoMode |
+| 清空用户数据默认值 | PASS（单元）：`Settings.wipe_userdata=False`、`Flasher(wipe_userdata=False)`、CLI 需显式 `--wipe` |
+| 固件包配置归档 | PASS（单元）：导出 `_pack` 生成 `userdata_config.tar.gz` 并写入 md5sum.txt；重新 inspect 识别 `has_config`、大小/MD5 一致 |
+| 配置应用开关 | PASS（单元/离屏）：无配置包时开关置灰；有配置包且未勾选清空时默认勾选 |
+| 烧录顺序 | PASS（代码审查）：镜像写入 → 应用配置（ZIP 仍在设备）→ 清理上传包 → 全量清空或残余清理 → 切槽 → 重启；避免清空时误删上传包 |
+| 配置归档安全 | PASS（代码审查）：先解压到 `/userdata/.recameralab-config` 校验，成功后才替换旧 overlay/config；失败中止且保留原配置 |
+| deb 构建 | PASS：PyInstaller onedir + dpkg-deb，58 MB，control 依赖完整；打包后的二进制离屏启动成功 |
+| Windows / macOS 构建 | 由 GitHub Actions 构建；本机无法运行验证（见 release 资产） |
+| 单元测试 | PASS：41 项（含 i18n 覆盖/占位符/换行、配置包往返、清空默认值） |
+| 三语言离屏截图 | PASS（`docs/screenshots/en|zh|ko/`） |
 
 ## v1.0.1 改版回归（2026-11-30）
 
@@ -28,7 +52,7 @@
 
 | 用例 | 结果 |
 | --- | --- |
-| 192.168.42.1 实际 SSH 密码 | PASS：`recamera.1` 可登录，且 `sudo` / `fw_printenv` 正常 |
+| 192.168.42.1 实际 SSH 密码 | PASS：`demo-pass` 可登录，且 `sudo` / `fw_printenv` 正常 |
 | 故障复现 | 应用内 `devices.json` 仍保存 `recamera`；Settings 只改默认密码，不覆盖已发现设备 → 烧录/详情均报“用户名或密码错误” |
 | 修复：发现设备使用默认凭据 | PASS：`discover()` 新增 `default_user/default_password`，GUI / CLI 传入 Settings 默认值；单元测试通过 |
 | 修复：单台烧录弹窗可改凭据 | PASS（fake FlashWorker）：登录凭据默认填入设置页默认值，可修改并「保存凭据」，成功后回写、失败保留原值并提示 |

@@ -20,6 +20,7 @@ from PyQt5.QtWidgets import (
 )
 
 from recameralab.config import APP_NAME, APP_VERSION
+from recameralab.i18n import tr
 
 from .app_state import AppState
 from .pages import (
@@ -54,8 +55,9 @@ class BrandWidget(QWidget):
         else:
             logo.setText(APP_NAME)
             logo.setObjectName("brand")
-        subtitle = QLabel("批量部署与固件管理")
+        subtitle = QLabel(tr("批量部署与固件管理"))
         subtitle.setObjectName("brandSub")
+        subtitle.setWordWrap(True)
         lay.addWidget(logo)
         lay.addWidget(subtitle)
         lay.addStretch(1)
@@ -74,7 +76,7 @@ class MainWindow(QMainWindow):
         self.state.selection_changed.connect(self._update_status)
         self.state.library_changed.connect(self._update_status)
         self._update_status()
-        self.state.log(f"reCameraLab v{APP_VERSION} 已启动")
+        self.state.log(tr("reCameraLab v{version} 已启动", version=APP_VERSION))
         # Like Dahua/Hikvision deployment tools: discover automatically on launch.
         QTimer.singleShot(400, self._auto_scan)
 
@@ -93,7 +95,7 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(228)
+        sidebar.setFixedWidth(236)
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(16, 20, 16, 16)
         side.setSpacing(6)
@@ -104,12 +106,12 @@ class MainWindow(QMainWindow):
         self.group.setExclusive(True)
         self.navs: dict[str, QPushButton] = {}
         items = [
-            ("discovery", "设备发现"),
-            ("firmware", "固件库"),
-            ("flash", "批量烧录"),
-            ("export", "固件导出"),
-            ("logs", "运行日志"),
-            ("settings", "设置"),
+            ("discovery", tr("设备库")),
+            ("firmware", tr("固件库")),
+            ("flash", tr("批量烧录")),
+            ("export", tr("固件导出")),
+            ("logs", tr("运行日志")),
+            ("settings", tr("设置")),
         ]
         for key, text in items:
             btn = QPushButton(text)
@@ -123,7 +125,7 @@ class MainWindow(QMainWindow):
             self.navs[key] = btn
         side.addStretch(1)
 
-        version = QLabel(f"v{APP_VERSION}  ·  SG2002 系列")
+        version = QLabel(tr("v{version}  ·  SG2002 系列", version=APP_VERSION))
         version.setObjectName("tiny")
         side.addWidget(version)
 
@@ -150,7 +152,7 @@ class MainWindow(QMainWindow):
         self.go_to("discovery")
 
         self.status_left = QLabel("")
-        self.status_right = QLabel("就绪")
+        self.status_right = QLabel(tr("就绪"))
         self.statusBar().addWidget(self.status_left, 1)
         self.statusBar().addPermanentWidget(self.status_right)
         self.statusBar().setSizeGripEnabled(False)
@@ -162,9 +164,11 @@ class MainWindow(QMainWindow):
     def _update_status(self) -> None:
         online = sum(1 for d in self.state.devices.values() if d.online)
         selected = len(self.state.selected)
-        self.status_left.setText(
-            f"在线设备 {online} 台   ·   已选择 {selected} 台   ·   固件库 {len(self.state.library.packages)} 个")
-        self.status_right.setText("局域网扫描就绪")
+        self.status_left.setText(tr(
+            "在线设备 {online} 台   ·   已选择 {selected} 台   ·   固件库 {packages} 个",
+            online=online, selected=selected,
+            packages=len(self.state.library.packages)))
+        self.status_right.setText(tr("局域网扫描就绪"))
 
     # ------------------------------------------------------------ busy state
     def flash_running(self) -> bool:
@@ -189,8 +193,8 @@ class MainWindow(QMainWindow):
         manager = getattr(self.pages["flash"], "manager", None)
         if manager is not None and manager.active:
             answer = QMessageBox.question(
-                self, "退出",
-                "烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？",
+                self, tr("退出"),
+                tr("烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？"),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if answer != QMessageBox.Yes:
                 event.ignore()
@@ -200,8 +204,8 @@ class MainWindow(QMainWindow):
         quick = getattr(discovery, "quick_flash", None)
         if quick is not None and quick.running:
             answer = QMessageBox.question(
-                self, "退出",
-                "单台烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？",
+                self, tr("退出"),
+                tr("单台烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？"),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if answer != QMessageBox.Yes:
                 event.ignore()

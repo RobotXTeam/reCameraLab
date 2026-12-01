@@ -17,19 +17,21 @@ from recameralab.firmware import (
 
 
 def _make_ota(path: Path, version: str, md5sum: bool = True,
-              images: dict | None = None) -> dict:
-    images = images or {
+              images: dict | None = None,
+              extra: dict | None = None) -> dict:
+    images = dict(images or {
         "fip.bin": b"F" * 1024,
         "boot.emmc": b"B" * 4096,
         "rootfs_ext4.emmc": b"R" * (1024 * 1024),
-    }
+    })
+    images.update(extra or {})
     md5s = {n: hashlib.md5(data).hexdigest() for n, data in images.items()}
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, data in images.items():
             zf.writestr(name, data)
         if md5sum:
             zf.writestr("md5sum.txt",
-                        "".join(f"{md5s[n]}  {n}\n" for n in IMAGE_NAMES))
+                        "".join(f"{md5s[n]}  {n}\n" for n in images))
     return md5s
 
 
@@ -43,6 +45,17 @@ class PackageTests(unittest.TestCase):
         }
         for name, expected in cases.items():
             self.assertEqual(_version_from_name(name), expected)
+
+    def test_ota_package_with_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sg2002_reCamera_0.4.13_emmc_ota.zip"
+            md5s = _make_ota(path, "0.4.13", extra={
+                "userdata_config.tar.gz": b"C" * 2048})
+            pkg = inspect_package(path)
+            self.assertTrue(pkg.has_config)
+            self.assertEqual(
+                pkg.image("userdata_config.tar.gz").md5,
+                md5s["userdata_config.tar.gz"])
 
     def test_ota_package(self):
         with tempfile.TemporaryDirectory() as tmp:

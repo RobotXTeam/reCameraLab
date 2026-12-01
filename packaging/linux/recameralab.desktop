@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=reCameraLab
+Comment=Batch discovery, flashing and firmware export for reCamera devices
+Comment[zh_CN]=reCamera 设备批量发现、烧录与固件导出
+Comment[ko]=reCamera 장치 일괄 검색, 플래시 및 펌웨어 내보내기
+Exec=recameralab
+Icon=recameralab
+Terminal=false
+Categories=Utility;
+StartupWMClass=reCameraLab

@@ -1,6 +1,8 @@
 """Firmware packages: local import, validation, export indexing, GitHub sync."""
 from __future__ import annotations
 
+from .i18n import tr
+
 import hashlib
 import json
 import re
@@ -17,6 +19,8 @@ import requests
 from .config import FIRMWARE_DIR, LIBRARY_FILE, load_json, save_json
 
 IMAGE_NAMES = ("fip.bin", "boot.emmc", "rootfs_ext4.emmc")
+UNKNOWN_VERSION = "未知"
+CONFIG_NAME = "userdata_config.tar.gz"
 VERSION_RE = re.compile(r"(\d+\.\d+\.\d+)")
 
 # GitHub 固件列表的最小适配版本。烧录器靠源固件里的 sudo 提权、fw_setenv 切槽、
@@ -69,17 +73,21 @@ class FirmwarePackage:
     def exists(self) -> bool:
         return Path(self.path).is_file()
 
+    @property
+    def has_config(self) -> bool:
+        return CONFIG_NAME in (self.images or {})
+
     def image(self, name: str) -> FirmwareImage:
         raw = self.images.get(name)
         if not raw:
-            raise FirmwareError(f"固件包缺少 {name}")
+            raise FirmwareError(tr('固件包缺少 {0}').format(name))
         return FirmwareImage(**raw)
 
 
 # ------------------------------------------------------------------ parsing
 def _version_from_name(name: str) -> str:
     m = VERSION_RE.search(name)
-    return m.group(1) if m else "未知"
+    return m.group(1) if m else UNKNOWN_VERSION
 
 
 def _sha256_file(path: Path, progress: Optional[Callable[[int, int], None]] = None) -> str:
@@ -119,26 +127,27 @@ def inspect_package(path: str | Path, source: str = "local") -> FirmwarePackage:
     """
     p = Path(path)
     if not p.is_file():
-        raise FirmwareError(f"文件不存在: {p}")
+        raise FirmwareError(tr('文件不存在: {0}').format(p))
     if not zipfile.is_zipfile(p):
-        raise FirmwareError("不是有效的 ZIP 固件包")
+        raise FirmwareError(tr("不是有效的 ZIP 固件包"))
     try:
         zf = zipfile.ZipFile(p)
     except zipfile.BadZipFile as exc:
-        raise FirmwareError(f"固件包损坏: {exc}") from exc
+        raise FirmwareError(tr('固件包损坏: {0}').format(exc)) from exc
 
     names = set(zf.namelist())
     missing = [n for n in IMAGE_NAMES if n not in names]
     if missing:
-        raise FirmwareError("固件包缺少镜像: " + ", ".join(missing))
+        raise FirmwareError(tr("固件包缺少镜像: ") + ", ".join(missing))
 
     md5_map: dict[str, str] = {}
     if "md5sum.txt" in names:
         kind = "ota"
         text = zf.read("md5sum.txt").decode("utf-8", "replace")
+        known_images = set(IMAGE_NAMES) | {CONFIG_NAME}
         for line in text.splitlines():
             parts = line.split()
-            if len(parts) >= 2 and parts[1] in IMAGE_NAMES:
+            if len(parts) >= 2 and parts[1] in known_images:
                 md5_map[parts[1]] = parts[0].lower()
     else:
         # Factory full-image zips carry META/ and no md5sum.txt; hashes are
@@ -146,7 +155,8 @@ def inspect_package(path: str | Path, source: str = "local") -> FirmwarePackage:
         kind = "full"
 
     images: dict[str, dict] = {}
-    for name in IMAGE_NAMES:
+    optional = [CONFIG_NAME] if CONFIG_NAME in names else []
+    for name in (*IMAGE_NAMES, *optional):
         info = zf.getinfo(name)
         md5 = md5_map.get(name, "")
         if not md5:
@@ -255,7 +265,7 @@ class GitHubClient:
             url, headers=self._headers(), proxies=self.proxies, timeout=self.timeout
         )
         if r.status_code != 200:
-            raise FirmwareError(f"GitHub 请求失败: HTTP {r.status_code}")
+            raise FirmwareError(tr('GitHub 请求失败: HTTP {0}').format(r.status_code))
         out = []
         for rel in r.json():
             assets = []
@@ -310,13 +320,13 @@ class GitHubClient:
                 allow_redirects=True,
             ) as r:
                 if r.status_code != 200:
-                    raise FirmwareError(f"下载失败: HTTP {r.status_code}")
+                    raise FirmwareError(tr('下载失败: HTTP {0}').format(r.status_code))
                 total = int(r.headers.get("Content-Length") or 0)
                 done = 0
                 with open(tmp, "wb") as fh:
                     for chunk in r.iter_content(1024 * 512):
                         if cancel and cancel():
-                            raise FirmwareError("用户已取消")
+                            raise FirmwareError(tr("用户已取消"))
                         if not chunk:
                             continue
                         fh.write(chunk)

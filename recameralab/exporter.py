@@ -1,18 +1,21 @@
 """Extract a device's running firmware into a re-usable OTA package."""
 from __future__ import annotations
 
+from .i18n import list_sep, tr
+
 import hashlib
 import json
 import os
+import shlex
 import time
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
-from .config import FIRMWARE_DIR
+from .config import FIRMWARE_DIR, save_export_credentials
 from .devices import Device
-from .firmware import FirmwarePackage, inspect_package, package_sha256
+from .firmware import CONFIG_NAME, FirmwarePackage, inspect_package, package_sha256
 from .ssh import DeviceSession, SSHError
 
 MI = 1024 * 1024
@@ -57,15 +60,18 @@ class Exporter:
     P_CONNECT = (0, 4)
     P_PREFLIGHT = (4, 6)
     P_FIP = (6, 8)
-    P_BOOT = (8, 16)
-    P_ROOTFS = (16, 90)
-    P_PACK = (90, 100)
+    P_BOOT = (8, 15)
+    P_ROOTFS = (15, 78)
+    P_CONFIG = (78, 93)
+    P_PACK = (93, 100)
 
     def __init__(
         self,
         device: Device,
         output_dir: Optional[Path] = None,
         ssh_timeout: float = 15.0,
+        command_timeout: float = 1800.0,
+        include_config: bool = True,
         progress: Optional[ProgressCb] = None,
         log: Optional[LogCb] = None,
         cancel: Optional[Callable[[], bool]] = None,
@@ -74,6 +80,9 @@ class Exporter:
         self.output_dir = Path(output_dir or FIRMWARE_DIR)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.ssh_timeout = ssh_timeout
+        self.command_timeout = command_timeout
+        self.include_config = include_config
+        self._config_estimate_kb = 0
         self._progress = progress
         self._log = log
         self._cancel = cancel
@@ -91,16 +100,16 @@ class Exporter:
 
     def _check_cancel(self) -> None:
         if self._cancel and self._cancel():
-            raise ExportError("用户已取消")
+            raise ExportError(tr("用户已取消"))
 
     # ---------------------------------------------------------------- steps
     def _connect(self) -> None:
-        self._p(self.P_CONNECT, 0.3, "连接设备")
+        self._p(self.P_CONNECT, 0.3, tr("连接设备"))
         self._session = DeviceSession(
             self.device.ip, self.device.user, self.device.password,
             timeout=self.ssh_timeout,
         ).connect()
-        self._logmsg(f"[{self.device.ip}] SSH 已连接")
+        self._logmsg(tr('[{0}] SSH 已连接').format(self.device.ip))
 
     def _version(self) -> str:
         assert self._session
@@ -125,18 +134,18 @@ class Exporter:
         sess = self._session
         model = sess.read_file("/proc/device-tree/model").strip("\x00 \n")
         if model and "recamera" not in model.lower() and "seeed" not in model.lower():
-            raise ExportError(f"目标不是 reCamera 设备 (model={model!r})")
+            raise ExportError(tr('目标不是 reCamera 设备 (model={0!r})').format(model))
         rc, out, _ = sess.exec("mountpoint -n /", timeout=20)
         if rc != 0 or not out.strip():
-            raise ExportError("无法确定根分区")
+            raise ExportError(tr("无法确定根分区"))
         root_dev = out.split()[0]
         if root_dev not in (ROOTFS_A, ROOTFS_B):
-            raise ExportError(f"未知的根分区: {root_dev}")
+            raise ExportError(tr('未知的根分区: {0}').format(root_dev))
         rc, out, _ = sess.sudo(f"blockdev --getsize64 {root_dev}", timeout=20)
         try:
             size = int(out.strip())
         except ValueError as exc:
-            raise ExportError("无法读取 rootfs 分区大小") from exc
+            raise ExportError(tr("无法读取 rootfs 分区大小")) from exc
         rc, out, _ = sess.exec("df -k /userdata | tail -1", timeout=20)
         try:
             free_kb = int(out.split()[3])
@@ -145,13 +154,37 @@ class Exporter:
         # A 512 MiB dump streams to the host; nothing is staged on the device,
         # so only a tiny amount of free space is actually required.
         if free_kb < 4096:
-            raise ExportError("设备 /userdata 剩余空间过小")
+            raise ExportError(tr("设备 /userdata 剩余空间过小"))
+
+        if self.include_config:
+            for tool in ("tar", "unzip"):
+                rc, out, _ = sess.exec(f"command -v {tool}", timeout=10)
+                if rc != 0:
+                    raise ExportError(tr('设备缺少工具: {0}（无法打包配置）').format(tool))
+            self._config_estimate_kb = self._config_size_kb()
+            need_kb = self._config_estimate_kb + 32 * 1024
+            if self._config_estimate_kb and free_kb < need_kb:
+                raise ExportError(
+                    tr('/userdata 空间不足以打包设备配置：需要约 {0} MB，剩余 {1} MB。请关闭“包含设备配置”后重试。').format(need_kb // 1024, free_kb // 1024))
         return root_dev, size
+
+    def _config_size_kb(self) -> int:
+        """Estimate the uncompressed size of the configuration trees."""
+        assert self._session
+        rc, out, _ = self._session.sudo(
+            "du -sk /userdata/.overlay_fs /userdata/local 2>/dev/null "
+            "| awk '{s+=$1} END {print s+0}'",
+            timeout=180,
+        )
+        try:
+            return int(out.strip() or 0)
+        except ValueError:
+            return 0
 
     def _dump(self, cmd: str, dest: Path, size: int,
               rng: tuple[float, float], label: str) -> None:
         assert self._session
-        self._p(rng, 0.01, f"读取 {label}")
+        self._p(rng, 0.01, tr('读取 {0}').format(label))
 
         started = time.monotonic()
 
@@ -164,26 +197,98 @@ class Exporter:
             self._p(
                 rng,
                 min(0.99, done / max(1, size)),
-                f"读取 {label} {done * 100 // max(1, size)}% · {speed:.1f} MB/s · 剩余 {minutes}分{seconds:02d}秒",
+                tr('读取 {0} {1}% · {2:.1f} MB/s · 剩余 {3}分{4:02d}秒').format(label, done * 100 // max(1, size), speed, minutes, seconds),
             )
 
         self._session.download_command(
-            cmd, dest, total_size=size, progress=cb, cancel=self._cancel, timeout=900
+            cmd, dest, total_size=size, progress=cb, cancel=self._cancel,
+            timeout=max(900.0, self.command_timeout),
         )
         got = dest.stat().st_size
         if got <= 0:
-            raise ExportError(f"{label} 导出为空")
-        self._p(rng, 0.99, f"校验 {label}")
-        self._logmsg(f"[{self.device.ip}] {label} 已读取 {got} 字节")
+            raise ExportError(tr('{0} 导出为空').format(label))
+        self._p(rng, 0.99, tr('校验 {0}').format(label))
+        self._logmsg(tr('[{0}] {1} 已读取 {2} 字节').format(self.device.ip, label, got))
+
+    def _collect_config(self, work: Path) -> Optional[Path]:
+        """Pack /userdata configuration (overlay upper + supervisor state)."""
+        if not self.include_config:
+            return None
+        assert self._session
+        sess = self._session
+        paths: list[str] = []
+        for name in (".overlay_fs", "local"):
+            rc, out, _ = sess.sudo(
+                f"test -d /userdata/{name} && echo ok", timeout=20)
+            if "ok" in out:
+                paths.append(name)
+        if not paths:
+            self._logmsg(
+                tr('[{0}] 设备没有可导出的配置目录，已跳过配置打包').format(self.device.ip))
+            return None
+
+        remote = "/userdata/.recameralab-config.tar.gz"
+        dest = work / CONFIG_NAME
+        excludes = (
+            ".overlay_fs/.work",
+            ".overlay_fs/var/log",
+            ".overlay_fs/var/cache",
+            ".overlay_fs/var/tmp",
+            ".overlay_fs/tmp",
+            "local/logs",
+            "local/.supervisor_sessions",
+        )
+        exclude_args = " ".join(f"--exclude={shlex.quote(x)}" for x in excludes)
+        self._p(self.P_CONFIG, 0.01, tr("打包设备配置（/userdata）"))
+        self._logmsg(
+            tr('[{0}] 正在打包设备配置: {1}（约 {2} MB 未压缩）').format(self.device.ip, list_sep().join(paths), self._config_estimate_kb // 1024))
+        create = (
+            f"rm -f {remote}; "
+            f"tar -czf {remote} -C /userdata {exclude_args} "
+            f"{' '.join(paths)} ; "
+            f"[ -s {remote} ] && tar -tzf {remote} >/dev/null 2>&1 "
+            f"&& stat -c %s {remote}"
+        )
+        rc, out, err = sess.sudo(
+            create, timeout=max(self.command_timeout, 1800.0))
+        try:
+            total = int(out.strip().splitlines()[-1])
+        except (ValueError, IndexError) as exc:
+            raise ExportError(
+                tr('设备配置打包失败: {0}').format((err or out).strip()[-400:])) from exc
+        self._logmsg(
+            tr('[{0}] 配置归档已生成: {1} MB').format(self.device.ip, total // (1024 * 1024)))
+
+        def cb(done: int, _total: int) -> None:
+            self._check_cancel()
+            self._p(self.P_CONFIG, min(0.99, done / max(1, total)),
+                    tr('读取设备配置 {0}%').format(done * 100 // max(1, total)))
+
+        try:
+            sess.download_command(
+                f"cat {remote}", dest, total_size=total, progress=cb,
+                timeout=1800)
+        finally:
+            try:
+                sess.sudo(f"rm -f {remote}", timeout=60)
+            except Exception:
+                pass
+        if dest.stat().st_size != total:
+            raise ExportError(
+                tr('配置归档读取不完整: {0} ≠ {1} 字节').format(dest.stat().st_size, total))
+        self._p(self.P_CONFIG, 1.0, tr("设备配置打包完成"))
+        return dest
 
     def _pack(self, fip: Path, boot: Path, rootfs: Path,
-              version: str) -> FirmwarePackage:
-        self._p(self.P_PACK, 0.05, "计算镜像校验值")
+              version: str, config: Optional[Path] = None) -> FirmwarePackage:
+        self._p(self.P_PACK, 0.05, tr("计算镜像校验值"))
         md5_map = {
             "fip.bin": _md5(fip),
             "boot.emmc": _md5(boot),
             "rootfs_ext4.emmc": _md5(rootfs),
         }
+        if config is not None and config.is_file():
+            md5_map[CONFIG_NAME] = _md5(config)
         safe_ver = version if version and version != "unknown" else "unknown"
         base = f"sg2002_reCamera_{safe_ver}_emmc_ota.zip"
         dest = self.output_dir / base
@@ -197,12 +302,15 @@ class Exporter:
             with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
                 zf.write(fip, "fip.bin")
                 zf.write(boot, "boot.emmc")
-                self._p(self.P_PACK, 0.15, "打包 rootfs（约 500 MB）")
+                self._p(self.P_PACK, 0.15, tr("打包 rootfs（约 500 MB）"))
                 zf.write(rootfs, "rootfs_ext4.emmc")
+                if CONFIG_NAME in md5_map:
+                    # The tar.gz is already compressed; storing it avoids a
+                    # pointless second compression pass.
+                    zf.write(config, CONFIG_NAME, compress_type=zipfile.ZIP_STORED)
                 zf.writestr(
                     "md5sum.txt",
-                    "".join(f"{md5_map[n]}  {n}\n" for n in
-                            ("fip.bin", "boot.emmc", "rootfs_ext4.emmc")),
+                    "".join(f"{md5_map[n]}  {n}\n" for n in md5_map),
                 )
             tmp.replace(dest)
         except Exception:
@@ -214,10 +322,10 @@ class Exporter:
 
         pkg = inspect_package(dest, source="export")
         pkg.version = version if version != "unknown" else pkg.version
-        pkg.notes = f"从 {self.device.ip} 导出于 {time.strftime('%Y-%m-%d %H:%M:%S')}"
-        self._p(self.P_PACK, 0.97, "计算固件包 SHA256")
+        pkg.notes = tr('从 {0} 导出于 {1}').format(self.device.ip, time.strftime('%Y-%m-%d %H:%M:%S'))
+        self._p(self.P_PACK, 0.97, tr("计算固件包 SHA256"))
         package_sha256(pkg)
-        self._p(self.P_PACK, 0.99, "打包完成")
+        self._p(self.P_PACK, 0.99, tr("打包完成"))
         return pkg
 
     # ------------------------------------------------------------------ run
@@ -229,35 +337,46 @@ class Exporter:
         fip = work / "fip.bin"
         boot = work / "boot.emmc"
         rootfs = work / "rootfs_ext4.emmc"
+        config: Optional[Path] = None
         try:
             self._connect()
-            self._p(self.P_PREFLIGHT, 0.4, "读取设备信息")
+            self._p(self.P_PREFLIGHT, 0.4, tr("读取设备信息"))
             root_dev, root_size = self._preflight()
             version = self._version()
             result.version = version
-            self._logmsg(f"[{self.device.ip}] 固件版本 {version}，根分区 {root_dev}")
+            self._logmsg(tr('[{0}] 固件版本 {1}，根分区 {2}').format(self.device.ip, version, root_dev))
             self._dump(f"head -c {FIP_SIZE} {FIP_PART}", fip, FIP_SIZE, self.P_FIP, "fip")
             self._dump(f"head -c {BOOT_SIZE} {BOOT_PART}", boot, BOOT_SIZE, self.P_BOOT, "boot")
             self._dump(f"head -c {root_size} {root_dev}", rootfs, root_size, self.P_ROOTFS, "rootfs")
-            pkg = self._pack(fip, boot, rootfs, version)
+            config = self._collect_config(work)
+            pkg = self._pack(fip, boot, rootfs, version, config)
             result.package = pkg
             result.ok = True
-            result.message = f"导出成功: {Path(pkg.path).name}"
-            self._p((99, 100), 1.0, "完成")
+            if pkg.has_config:
+                # The post-reboot check may need the source credentials when
+                # the cloned configuration carries its own /etc/shadow.
+                save_export_credentials(pkg.id, self.device.user,
+                                        self.device.password)
+                result.message = tr('导出成功（含设备配置）: {0}').format(Path(pkg.path).name)
+            else:
+                result.message = tr('导出成功: {0}').format(Path(pkg.path).name)
+            self._p((99, 100), 1.0, tr("完成"))
         except ExportError as exc:
             result.ok = False
             result.message = str(exc)
-            self._logmsg(f"[{self.device.ip}] 导出失败: {exc}")
+            self._logmsg(tr('[{0}] 导出失败: {1}').format(self.device.ip, exc))
         except SSHError as exc:
             result.ok = False
-            result.message = f"SSH 错误: {exc}"
+            result.message = tr('SSH 错误: {0}').format(exc)
         except Exception as exc:  # noqa: BLE001
             result.ok = False
-            result.message = f"未预期错误: {exc}"
+            result.message = tr('未预期错误: {0}').format(exc)
         finally:
             if self._session:
                 self._session.close()
-            for f in (fip, boot, rootfs):
+            for f in (fip, boot, rootfs, config):
+                if f is None:
+                    continue
                 try:
                     f.unlink()
                 except OSError:

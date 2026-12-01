@@ -22,7 +22,7 @@ from PyQt5.QtCore import QEventLoop, QTimer  # noqa: E402
 from PyQt5.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 from ui.main_window import MainWindow  # noqa: E402
-from ui.theme import QSS  # noqa: E402
+from ui.theme import build_qss  # noqa: E402
 
 
 def wait_until(app: QApplication, predicate, timeout_ms: int) -> bool:
@@ -46,13 +46,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ip", default="192.168.42.1")
     ap.add_argument("--version", required=True, help="firmware version to select")
-    ap.add_argument("--no-wipe", action="store_true")
+    ap.add_argument("--wipe", action="store_true",
+                    help="factory reset (wipe /userdata) before flashing")
+    ap.add_argument("--lang", default="en", choices=["en", "zh", "ko"])
     ap.add_argument("--timeout", type=int, default=1500)
     args = ap.parse_args()
 
+    from recameralab.i18n import set_language
+
+    set_language(args.lang)
     app = QApplication(sys.argv[:1])
     app.setStyle("Fusion")
-    app.setStyleSheet(QSS)
+    app.setStyleSheet(build_qss(args.lang))
 
     window = MainWindow()
     window.resize(1380, 880)
@@ -113,10 +118,10 @@ def main() -> int:
         print("FAIL: firmware version not in library:", args.version)
         return 2
     combo.setCurrentIndex(idx)
-    flash_page.wipe_check.setChecked(not args.no_wipe)
+    flash_page.wipe_check.setChecked(args.wipe)
     flash_page.quiesce_check.setChecked(True)
     print("firmware:", combo.itemText(idx))
-    print("wipe:", not args.no_wipe)
+    print("wipe:", args.wipe, "apply_config:", flash_page.config_check.isChecked())
 
     flash_page.start()
     if not flash_page.manager.active:

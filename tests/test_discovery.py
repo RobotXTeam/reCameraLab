@@ -33,13 +33,22 @@ class FakeSession:
 
 class InterfaceSelectionTests(unittest.TestCase):
     def test_labels_describe_kind_and_address(self):
+        from recameralab.i18n import set_language
+
         wifi = LocalInterface("wlp2s0", "192.168.4.20", 24, "wifi", "up")
         usb = LocalInterface("enx001122334455", "192.168.42.2", 24, "usb", "up")
-        self.assertIn("Wi-Fi", wifi.label)
-        self.assertIn("192.168.4.20/24", wifi.label)
-        self.assertIn("USB 网口", usb.label)
-        self.assertTrue(wifi.is_physical)
         virtual = LocalInterface("vpn0", "172.16.3.2", 24, "virtual", "up")
+        try:
+            set_language("zh")
+            self.assertIn("Wi-Fi", wifi.label)
+            self.assertIn("192.168.4.20/24", wifi.label)
+            self.assertIn("USB 网口", usb.label)
+            set_language("en")
+            self.assertIn("USB Ethernet", usb.label)
+            self.assertIn("Virtual adapter", virtual.label)
+        finally:
+            set_language("en")
+        self.assertTrue(wifi.is_physical)
         self.assertFalse(virtual.is_physical)
 
     def test_scan_targets_only_include_selected_networks(self):
@@ -100,10 +109,66 @@ class InterfaceSelectionTests(unittest.TestCase):
                 mock.patch.object(devices, "http_device_info", side_effect=fake_info):
             found = devices.discover(
                 ifaces=[wifi], workers=8, timeout=0.01,
-                default_user="recamera", default_password="recamera.1")
+                default_user="recamera", default_password="demo-pass")
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0].user, "recamera")
-        self.assertEqual(found[0].password, "recamera.1")
+        self.assertEqual(found[0].password, "demo-pass")
+
+
+class CrossPlatformInterfaceTests(unittest.TestCase):
+    def test_psutil_enumeration_maps_kinds_and_prefixes(self):
+        import socket as _socket
+        from types import SimpleNamespace
+
+        class FakePsutil:
+            AF_LINK = 99
+
+            @staticmethod
+            def net_if_addrs():
+                return {
+                    "Wi-Fi": [
+                        SimpleNamespace(family=_socket.AF_INET,
+                                        address="192.168.1.23",
+                                        netmask="255.255.255.0"),
+                        SimpleNamespace(family=99, address="aa-bb-cc-dd-ee-ff",
+                                        netmask=""),
+                    ],
+                    "Ethernet": [
+                        SimpleNamespace(family=_socket.AF_INET,
+                                        address="10.0.0.5",
+                                        netmask="255.0.0.0"),
+                    ],
+                    "Loopback": [
+                        SimpleNamespace(family=_socket.AF_INET,
+                                        address="127.0.0.1",
+                                        netmask="255.0.0.0"),
+                    ],
+                    "vEthernet (WSL)": [
+                        SimpleNamespace(family=_socket.AF_INET,
+                                        address="172.20.0.1",
+                                        netmask="255.255.240.0"),
+                    ],
+                }
+
+            @staticmethod
+            def net_if_stats():
+                return {
+                    "Wi-Fi": SimpleNamespace(isup=True),
+                    "Ethernet": SimpleNamespace(isup=False),
+                    "Loopback": SimpleNamespace(isup=True),
+                    "vEthernet (WSL)": SimpleNamespace(isup=True),
+                }
+
+        ifaces = devices._local_interfaces_psutil(FakePsutil)
+        by_name = {i.name: i for i in ifaces}
+        self.assertEqual(by_name["Wi-Fi"].kind, "wifi")
+        self.assertEqual(by_name["Wi-Fi"].ip, "192.168.1.23")
+        self.assertEqual(by_name["Wi-Fi"].prefix, 24)
+        self.assertEqual(by_name["Wi-Fi"].mac, "aa:bb:cc:dd:ee:ff")
+        self.assertEqual(by_name["Ethernet"].prefix, 8)
+        self.assertEqual(by_name["Ethernet"].state, "down")
+        self.assertEqual(by_name["vEthernet (WSL)"].kind, "virtual")
+        self.assertNotIn("Loopback", by_name)
 
 
 class StatusRefreshTests(unittest.TestCase):

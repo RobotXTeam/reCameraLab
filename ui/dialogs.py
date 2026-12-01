@@ -1,6 +1,8 @@
 """Dialogs for single-device workflows: SSH details and quick flashing."""
 from __future__ import annotations
 
+from recameralab.i18n import tr
+
 import datetime
 from pathlib import Path
 
@@ -26,10 +28,13 @@ from PyQt5.QtWidgets import (
 from recameralab.devices import Device
 
 from . import workers
+from recameralab.i18n import list_sep
+
 from .app_state import AppState
 from .theme import COLORS
 from .widgets import (
     Card,
+    PasswordLineEdit,
     Pill,
     button,
     fmt_size,
@@ -49,7 +54,9 @@ SOURCE_LABELS = {"lan": "局域网", "usb": "USB 直连", "manual": "手动添�
 def is_auth_error(message: str) -> bool:
     text = (message or "").lower()
     return any(key in text for key in (
-        "密码", "认证", "authentication", "permission denied", "auth failed"))
+        "密码", "认证", "authentication", "auth failed", "incorrect password",
+        "permission denied", "username or password",
+        "암호", "인증", "사용자 이름", "로그인"))
 
 
 def _short_commit(value: str, length: int = 7) -> str:
@@ -68,24 +75,24 @@ class DeviceDetailsDialog(QDialog):
         self.state = state
         self.device = device
         self.values: dict[str, QLabel] = {}
-        self.setWindowTitle(f"设备详情 · {device.ip}")
+        self.setWindowTitle(tr('设备详情 · {0}').format(device.ip))
         self.resize(680, 740)
         self._build()
         cached = device.extra.get("details") if isinstance(device.extra, dict) else None
         self._fill_basic()
         if isinstance(cached, dict) and cached:
             self._apply_details(cached)
-            self.status.setText("显示上次读取的详情，可点击“重新读取”刷新")
+            self.status.setText(tr("显示上次读取的详情，可点击“重新读取”刷新"))
 
     # ------------------------------------------------------------- building
     def _build(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(20, 18, 20, 16)
         root.setSpacing(12)
-        title = QLabel(f"设备详情 · {self.device.ip}")
+        title = QLabel(tr('设备详情 · {0}').format(self.device.ip))
         title.setObjectName("pageTitle")
         root.addWidget(title)
-        subtitle = muted("通过 SSH 读取主机名、内核、启动分区与存储空间；只读，不修改设备")
+        subtitle = muted(tr("通过 SSH 读取主机名、内核、启动分区与存储空间；只读，不修改设备"))
         root.addWidget(subtitle)
 
         self.loading = QProgressBar()
@@ -107,38 +114,38 @@ class DeviceDetailsDialog(QDialog):
         body_lay.setContentsMargins(0, 0, 0, 0)
         body_lay.setSpacing(12)
 
-        basic = Card("基本信息")
+        basic = Card(tr("基本信息"))
         basic_form = QFormLayout()
         basic_form.setSpacing(7)
         basic_form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
         for key, caption in (
-            ("ip", "设备 IP"),
-            ("model", "型号"),
-            ("version", "固件版本"),
+            ("ip", tr("设备 IP")),
+            ("model", tr("型号")),
+            ("version", tr("固件版本")),
             ("sn", "SN"),
             ("mac", "MAC"),
-            ("source", "连接方式"),
-            ("online", "当前状态"),
-            ("detect", "识别方式"),
+            ("source", tr("连接方式")),
+            ("online", tr("当前状态")),
+            ("detect", tr("识别方式")),
         ):
             basic_form.addRow(caption, self._value_label(key))
         basic.body().addLayout(basic_form)
         body_lay.addWidget(basic)
 
-        system = Card("系统信息（SSH）")
+        system = Card(tr("系统信息（SSH）"))
         system_form = QFormLayout()
         system_form.setSpacing(7)
         system_form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
         for key, caption in (
-            ("hostname", "主机名"),
+            ("hostname", tr("主机名")),
             ("issue", "/etc/issue"),
-            ("kernel", "内核"),
-            ("root", "根分区"),
-            ("slot", "A/B 启动槽"),
-            ("boot_cnt", "启动计数"),
-            ("userdata", "用户数据空间"),
-            ("emmc", "eMMC 设备"),
-            ("build", "固件构建"),
+            ("kernel", tr("内核")),
+            ("root", tr("根分区")),
+            ("slot", tr("A/B 启动槽")),
+            ("boot_cnt", tr("启动计数")),
+            ("userdata", tr("用户数据空间")),
+            ("emmc", tr("eMMC 设备")),
+            ("build", tr("固件构建")),
         ):
             system_form.addRow(caption, self._value_label(key))
         system.body().addLayout(system_form)
@@ -147,12 +154,12 @@ class DeviceDetailsDialog(QDialog):
         scroll.setWidget(body)
         root.addWidget(scroll, 1)
 
-        self.reprobe_btn = button("重新读取")
-        self.reprobe_btn.setToolTip("重新通过 SSH 读取这台设备的详细信息")
+        self.reprobe_btn = button(tr("重新读取"))
+        self.reprobe_btn.setToolTip(tr("重新通过 SSH 读取这台设备的详细信息"))
         self.reprobe_btn.clicked.connect(self.reprobe_requested.emit)
-        self.copy_btn = button("复制信息")
+        self.copy_btn = button(tr("复制信息"))
         self.copy_btn.clicked.connect(self.copy_info)
-        close_btn = button("关闭")
+        close_btn = button(tr("关闭"))
         close_btn.clicked.connect(self.accept)
         row = QHBoxLayout()
         row.addWidget(self.reprobe_btn)
@@ -182,11 +189,11 @@ class DeviceDetailsDialog(QDialog):
         self._set("version", dev.version)
         self._set("sn", dev.sn)
         self._set("mac", dev.mac)
-        self._set("source", SOURCE_LABELS.get(dev.source, dev.source))
-        self._set("online", "在线" if dev.online else "离线（记录）")
+        self._set("source", tr(SOURCE_LABELS.get(dev.source, dev.source)))
+        self._set("online", tr("在线") if dev.online else tr("离线（记录）"))
         extra = dev.extra if isinstance(dev.extra, dict) else {}
         detect = str(extra.get("detect") or "")
-        self._set("detect", DETECT_LABELS.get(detect, "—（历史记录）"))
+        self._set("detect", tr(DETECT_LABELS.get(detect, "—（历史记录）")))
 
     def _apply_details(self, info: dict) -> None:
         version = str(info.get("api_version") or self.device.version or "")
@@ -205,7 +212,7 @@ class DeviceDetailsDialog(QDialog):
 
         bootenv = info.get("bootenv") or {}
         slot = str(bootenv.get("use_part_b", ""))
-        slot_text = {"0": "A（/dev/mmcblk0p3）", "1": "B（/dev/mmcblk0p4）"}.get(slot, "")
+        slot_text = {"0": "A (/dev/mmcblk0p3)", "1": "B (/dev/mmcblk0p4)"}.get(slot, "")
         self._set("slot", slot_text)
         self._set("boot_cnt", str(bootenv.get("boot_cnt", "")))
 
@@ -214,13 +221,13 @@ class DeviceDetailsDialog(QDialog):
         if isinstance(free_kb, int) and isinstance(total_kb, int):
             self._set(
                 "userdata",
-                f"{fmt_size(free_kb * 1024)} 可用 / 共 {fmt_size(total_kb * 1024)}",
+                tr('{0} 可用 / 共 {1}').format(fmt_size(free_kb * 1024), fmt_size(total_kb * 1024)),
             )
         else:
             self._set("userdata", "")
 
         parts = info.get("emmc_parts") or []
-        self._set("emmc", "、".join(str(p) for p in parts))
+        self._set("emmc", list_sep().join(str(p) for p in parts))
 
         prov = info.get("provenance") or {}
         if isinstance(prov, dict) and prov:
@@ -245,7 +252,7 @@ class DeviceDetailsDialog(QDialog):
         self.reprobe_btn.setEnabled(False)
         self.status.setVisible(True)
         self.status.setStyleSheet(f"color:{COLORS['text_secondary']};")
-        self.status.setText("正在通过 SSH 读取设备详情…")
+        self.status.setText(tr("正在通过 SSH 读取设备详情…"))
 
     def apply_info(self, info: dict) -> None:
         self.loading.setVisible(False)
@@ -255,7 +262,7 @@ class DeviceDetailsDialog(QDialog):
         stamp = datetime.datetime.now().strftime("%H:%M:%S")
         self.status.setVisible(True)
         self.status.setStyleSheet(f"color:{COLORS['success']};")
-        self.status.setText(f"读取完成 · {stamp}")
+        self.status.setText(tr('读取完成 · {0}').format(stamp))
 
     def apply_error(self, message: str) -> None:
         self.loading.setVisible(False)
@@ -263,32 +270,29 @@ class DeviceDetailsDialog(QDialog):
         self.status.setVisible(True)
         self.status.setStyleSheet(f"color:{COLORS['danger']};")
         self.status.setText(
-            f"读取失败：{message}\n"
-            "请确认设备 SSH 已开启，以及用户名/密码正确。"
-            "修改密码可在该设备行的“烧录”弹窗中保存，"
-            "或到“批量烧录 → 默认凭据”统一应用。"
+            tr('读取失败：{0}\n请确认设备 SSH 已开启，以及用户名/密码正确。修改密码可在该设备行的“烧录”弹窗中保存，或到“批量烧录 → 默认凭据”统一应用。').format(message)
         )
 
     def copy_info(self) -> None:
-        lines = [f"设备详情 {self.device.ip}"]
+        lines = [tr('设备详情 {0}').format(self.device.ip)]
         for key, caption in (
-            ("ip", "设备 IP"),
-            ("model", "型号"),
-            ("version", "固件版本"),
+            ("ip", tr("设备 IP")),
+            ("model", tr("型号")),
+            ("version", tr("固件版本")),
             ("sn", "SN"),
             ("mac", "MAC"),
-            ("source", "连接方式"),
-            ("online", "当前状态"),
-            ("detect", "识别方式"),
-            ("hostname", "主机名"),
+            ("source", tr("连接方式")),
+            ("online", tr("当前状态")),
+            ("detect", tr("识别方式")),
+            ("hostname", tr("主机名")),
             ("issue", "/etc/issue"),
-            ("kernel", "内核"),
-            ("root", "根分区"),
-            ("slot", "A/B 启动槽"),
-            ("boot_cnt", "启动计数"),
-            ("userdata", "用户数据空间"),
-            ("emmc", "eMMC 设备"),
-            ("build", "固件构建"),
+            ("kernel", tr("内核")),
+            ("root", tr("根分区")),
+            ("slot", tr("A/B 启动槽")),
+            ("boot_cnt", tr("启动计数")),
+            ("userdata", tr("用户数据空间")),
+            ("emmc", tr("eMMC 设备")),
+            ("build", tr("固件构建")),
         ):
             label = self.values.get(key)
             if label is not None:
@@ -296,7 +300,7 @@ class DeviceDetailsDialog(QDialog):
         QApplication.clipboard().setText("\n".join(lines))
         self.status.setVisible(True)
         self.status.setStyleSheet(f"color:{COLORS['success']};")
-        self.status.setText("已复制到剪贴板")
+        self.status.setText(tr("已复制到剪贴板"))
 
 
 # ============================================================== quick flash
@@ -313,7 +317,7 @@ class QuickFlashDialog(QDialog):
         self._flash_dev: Device | None = None
         self._running = False
         self._active_wipe = False
-        self.setWindowTitle(f"烧录设备 · {device.ip}")
+        self.setWindowTitle(tr('烧录设备 · {0}').format(device.ip))
         self.setWindowModality(Qt.NonModal)
         self.resize(640, 680)
         self._build()
@@ -330,24 +334,24 @@ class QuickFlashDialog(QDialog):
         root.setContentsMargins(20, 18, 20, 16)
         root.setSpacing(12)
 
-        title = QLabel(f"烧录设备 · {self.device.ip}")
+        title = QLabel(tr('烧录设备 · {0}').format(self.device.ip))
         title.setObjectName("pageTitle")
         root.addWidget(title)
         info = self.device.model or "reCamera"
         if self.device.version:
-            info += f" · 当前版本 {self.device.version}"
+            info += tr(' · 当前版本 {0}').format(self.device.version)
         if self.device.sn:
             info += f" · SN {self.device.sn}"
         root.addWidget(muted(info))
         root.addWidget(muted(
-            "只烧录这一台设备，不会跳转到批量烧录；登录凭据默认填入设置页的默认值，可直接修改。"))
+            tr("只烧录这一台设备，不会跳转到批量烧录；登录凭据默认填入设置页的默认值，可直接修改。")))
         if not self.device.online:
-            warn = QLabel("注意：设备当前标记为离线，烧录会先尝试连接；若不可达将直接失败。")
+            warn = QLabel(tr("注意：设备当前标记为离线，烧录会先尝试连接；若不可达将直接失败。"))
             warn.setWordWrap(True)
             warn.setStyleSheet(f"color:{COLORS['warning']};")
             root.addWidget(warn)
 
-        fw_card = Card("固件与选项")
+        fw_card = Card(tr("固件与选项"))
         form = QFormLayout()
         form.setSpacing(11)
         combo_row = QHBoxLayout()
@@ -356,32 +360,42 @@ class QuickFlashDialog(QDialog):
         combo_row.addWidget(self.pkg_combo, 1)
         self.pkg_combo.currentIndexChanged.connect(
             lambda _=0: self._update_start_enabled())
-        self.import_btn = button("导入固件包…")
-        self.import_btn.setToolTip("从本机 ZIP 导入到固件库并选中")
+        self.import_btn = button(tr("导入固件包…"))
+        self.import_btn.setToolTip(tr("从本机 ZIP 导入到固件库并选中"))
         self.import_btn.clicked.connect(self.import_firmware)
         combo_row.addWidget(self.import_btn)
-        form.addRow("固件包", combo_row)
+        form.addRow(tr("固件包"), combo_row)
         cred_row = QHBoxLayout()
         cred_row.setSpacing(8)
         self.user_edit = QLineEdit(self.state.settings.default_user or "recamera")
-        self.user_edit.setPlaceholderText("SSH 用户名")
-        self.pw_edit = QLineEdit(self.state.settings.default_password)
-        self.pw_edit.setEchoMode(QLineEdit.Password)
-        self.pw_edit.setPlaceholderText("SSH 密码")
-        self.save_cred_btn = button("保存凭据")
-        self.save_cred_btn.setToolTip("只更新设备列表中的登录凭据，不执行烧录")
+        self.user_edit.setPlaceholderText(tr("SSH 用户名"))
+        self.pw_edit = PasswordLineEdit(self.state.settings.default_password)
+        self.pw_edit.setPlaceholderText(tr("SSH 密码"))
+        self.save_cred_btn = button(tr("保存凭据"))
+        self.save_cred_btn.setToolTip(tr("只更新设备列表中的登录凭据，不执行烧录"))
         self.save_cred_btn.clicked.connect(self.save_credentials)
         cred_row.addWidget(self.user_edit, 2)
         cred_row.addWidget(self.pw_edit, 3)
         cred_row.addWidget(self.save_cred_btn)
-        form.addRow("登录凭据", cred_row)
-        self.wipe_check = QCheckBox("烧录后清空用户数据（恢复出厂状态）")
+        form.addRow(tr("登录凭据"), cred_row)
+        self.wipe_check = QCheckBox(tr("烧录前清空用户数据（恢复出厂设置）"))
         self.wipe_check.setChecked(self.state.settings.wipe_userdata)
+        self.wipe_check.setToolTip(tr(
+            "在新固件写入前清除 /userdata 中的用户文件；勾选后设备恢复出厂状态，"
+            "不会应用固件内置配置。"))
         form.addRow("", self.wipe_check)
-        self.backup_check = QCheckBox("烧录前备份原机 fip / boot")
+        self.config_check = QCheckBox(tr("应用固件内置配置（与导出设备一致）"))
+        self.config_check.setChecked(True)
+        self.config_check.setToolTip(tr(
+            "把导出固件时打包的设备配置写入本机，使网络、应用与登录设置"
+            "与导出设备完全相同。固件包不含配置时此项不可用。"))
+        form.addRow("", self.config_check)
+        self.wipe_check.toggled.connect(self._update_config_availability)
+        self.pkg_combo.currentIndexChanged.connect(self._update_config_availability)
+        self.backup_check = QCheckBox(tr("烧录前备份原机 fip / boot"))
         self.backup_check.setChecked(self.state.settings.keep_device_backup)
         form.addRow("", self.backup_check)
-        self.quiesce_check = QCheckBox("烧录时暂停设备应用（显著加快传输）")
+        self.quiesce_check = QCheckBox(tr("烧录时暂停设备应用（显著加快传输）"))
         self.quiesce_check.setChecked(True)
         form.addRow("", self.quiesce_check)
         fw_card.body().addLayout(form)
@@ -389,13 +403,13 @@ class QuickFlashDialog(QDialog):
         fw_card.body().addWidget(self.pkg_summary)
         root.addWidget(fw_card)
 
-        prog_card = Card("烧录进度")
+        prog_card = Card(tr("烧录进度"))
         top = QHBoxLayout()
-        self.stage = QLabel("等待开始")
+        self.stage = QLabel(tr("等待开始"))
         self.stage.setObjectName("cardTitle")
         self.stage.setWordWrap(True)
         top.addWidget(self.stage, 1)
-        self.pill = Pill("就绪", "idle")
+        self.pill = Pill(tr("就绪"), "idle")
         top.addWidget(self.pill)
         prog_card.body().addLayout(top)
         self.bar = QProgressBar()
@@ -407,18 +421,18 @@ class QuickFlashDialog(QDialog):
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
         self.log_view.setFixedHeight(110)
-        self.log_view.setPlaceholderText("烧录日志会显示在这里")
+        self.log_view.setPlaceholderText(tr("烧录日志会显示在这里"))
         prog_card.body().addWidget(self.log_view)
         root.addWidget(prog_card, 1)
 
-        self.start_btn = primary_button("开始烧录")
+        self.start_btn = primary_button(tr("开始烧录"))
         self.start_btn.setMinimumHeight(38)
         self.start_btn.clicked.connect(self.start)
-        self.cancel_btn = button("取消")
+        self.cancel_btn = button(tr("取消"))
         self.cancel_btn.setEnabled(False)
         self.cancel_btn.setVisible(False)
         self.cancel_btn.clicked.connect(self.cancel)
-        self.close_btn = button("关闭")
+        self.close_btn = button(tr("关闭"))
         self.close_btn.clicked.connect(self.close)
         row = QHBoxLayout()
         row.addWidget(self.start_btn, 1)
@@ -434,24 +448,36 @@ class QuickFlashDialog(QDialog):
         self.pkg_combo.blockSignals(True)
         self.pkg_combo.clear()
         for pkg in packages:
-            kind = {"ota": "OTA", "full": "整包", "export": "导出"}.get(pkg.kind, pkg.kind)
+            kind = {"ota": "OTA", "full": tr("整包"), "export": tr("导出")}.get(pkg.kind, pkg.kind)
             self.pkg_combo.addItem(
-                f"{pkg.version} · {kind} · {Path(pkg.path).name}", pkg.id)
+                tr('{0} · {1} · {2}').format(tr(pkg.version), kind,
+                                             Path(pkg.path).name), pkg.id)
         if not packages:
-            self.pkg_combo.addItem("固件库为空，请先导入固件包", None)
+            self.pkg_combo.addItem(tr("固件库为空，请先导入固件包"), None)
         idx = self.pkg_combo.findData(current)
         if idx >= 0:
             self.pkg_combo.setCurrentIndex(idx)
         self.pkg_combo.blockSignals(False)
         if not packages:
-            self.pkg_summary.setText("请点击“导入固件包…”选择 ZIP 固件")
+            self.pkg_summary.setText(tr("请点击“导入固件包…”选择 ZIP 固件"))
         else:
             self.pkg_summary.setText("")
+        self._update_config_availability()
         self._update_start_enabled()
 
     def _current_package(self):
         ident = self.pkg_combo.currentData()
         return self.state.library.by_id(ident) if ident else None
+
+    def _update_config_availability(self, *_args) -> None:
+        pkg = self._current_package()
+        has_config = bool(pkg is not None and pkg.has_config)
+        wipe = self.wipe_check.isChecked()
+        self.config_check.setEnabled(has_config and not wipe)
+        if has_config and not wipe:
+            self.config_check.setChecked(True)
+        else:
+            self.config_check.setChecked(False)
 
     def _update_start_enabled(self) -> None:
         self.start_btn.setEnabled(
@@ -464,11 +490,11 @@ class QuickFlashDialog(QDialog):
     # ---------------------------------------------------------------- import
     def import_firmware(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "选择固件包", str(Path.home()), "固件包 (*.zip);;所有文件 (*)")
+            self, tr("选择固件包"), str(Path.home()), tr("固件包 (*.zip);;所有文件 (*)"))
         if not path:
             return
         self.import_btn.setEnabled(False)
-        self.pkg_summary.setText("正在解析固件包…")
+        self.pkg_summary.setText(tr("正在解析固件包…"))
         self.import_worker = workers.ImportWorker(path, self.state.library)
         self.import_worker.done.connect(self._import_done)
         self.import_worker.failed.connect(self._import_failed)
@@ -482,13 +508,13 @@ class QuickFlashDialog(QDialog):
         idx = self.pkg_combo.findData(pkg.id)
         if idx >= 0:
             self.pkg_combo.setCurrentIndex(idx)
-        self.pkg_summary.setText(f"已导入 {Path(pkg.path).name}（版本 {pkg.version}）")
-        self.state.log(f"导入固件 {Path(pkg.path).name}（版本 {pkg.version}）")
+        self.pkg_summary.setText(tr('已导入 {0}（版本 {1}）').format(Path(pkg.path).name, tr(pkg.version)))
+        self.state.log(tr('导入固件 {0}（版本 {1}）').format(Path(pkg.path).name, tr(pkg.version)))
 
     def _import_failed(self, message: str) -> None:
-        self.pkg_summary.setText("导入失败")
-        QMessageBox.warning(self, "导入失败", message)
-        self.state.log(f"导入固件失败: {message}")
+        self.pkg_summary.setText(tr("导入失败"))
+        QMessageBox.warning(self, tr("导入失败"), message)
+        self.state.log(tr('导入固件失败: {0}').format(message))
 
     def _import_finished(self) -> None:
         self.import_worker = None
@@ -502,27 +528,26 @@ class QuickFlashDialog(QDialog):
             return
         if self.window.flash_running():
             QMessageBox.information(
-                self, "保存凭据", "烧录任务正在进行，请等待完成后再修改凭据")
+                self, tr("保存凭据"), tr("烧录任务正在进行，请等待完成后再修改凭据"))
             return
         if self.window.export_running():
             QMessageBox.information(
-                self, "保存凭据", "固件导出正在进行，请稍后再修改凭据")
+                self, tr("保存凭据"), tr("固件导出正在进行，请稍后再修改凭据"))
             return
         user = self.user_edit.text().strip() or "recamera"
         password = self.pw_edit.text()
         if not password:
-            QMessageBox.warning(self, "保存凭据", "请输入设备 SSH 密码")
+            QMessageBox.warning(self, tr("保存凭据"), tr("请输入设备 SSH 密码"))
             self.pw_edit.setFocus()
             return
         dev = self.state.get(self.device.ip)
         if dev is None:
             QMessageBox.information(
-                self, "保存凭据", "该设备不在设备列表中，请先扫描或手动添加")
+                self, tr("保存凭据"), tr("该设备不在设备列表中，请先扫描或手动添加"))
             return
         answer = QMessageBox.question(
-            self, "保存凭据",
-            f"保存 {dev.ip} 的登录凭据（用户 {user}）？\n\n"
-            "此操作不会验证密码是否正确，也不会烧录。",
+            self, tr("保存凭据"),
+            tr('保存 {0} 的登录凭据（用户 {1}）？\n\n此操作不会验证密码是否正确，也不会烧录。').format(dev.ip, user),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if answer != QMessageBox.Yes:
             return
@@ -530,30 +555,30 @@ class QuickFlashDialog(QDialog):
         dev.password = password
         self.state.save_devices()
         self.state.devices_changed.emit()
-        self.state.log(f"[{dev.ip}] 已保存设备登录凭据（用户 {user}）")
-        self.stage.setText("登录凭据已保存（未烧录）")
+        self.state.log(tr('[{0}] 已保存设备登录凭据（用户 {1}）').format(dev.ip, user))
+        self.stage.setText(tr("登录凭据已保存（未烧录）"))
 
     def start(self) -> None:
         if self._running:
             return
         if self.window.flash_running():
-            QMessageBox.information(self, "烧录设备", "已有烧录任务正在进行，请等待完成后再试")
+            QMessageBox.information(self, tr("烧录设备"), tr("已有烧录任务正在进行，请等待完成后再试"))
             return
         if self.window.export_running():
-            QMessageBox.information(self, "烧录设备", "固件导出正在进行，请稍后再烧录")
+            QMessageBox.information(self, tr("烧录设备"), tr("固件导出正在进行，请稍后再烧录"))
             return
         pkg = self._current_package()
         if pkg is None:
-            QMessageBox.information(self, "烧录设备", "请先选择或导入一个固件包")
+            QMessageBox.information(self, tr("烧录设备"), tr("请先选择或导入一个固件包"))
             return
         if not pkg.exists:
             QMessageBox.warning(
-                self, "烧录设备", f"固件文件不存在：\n{pkg.path}\n请重新导入。")
+                self, tr("烧录设备"), tr('固件文件不存在：\n{0}\n请重新导入。').format(pkg.path))
             return
         user = self.user_edit.text().strip() or "recamera"
         password = self.pw_edit.text()
         if not password:
-            QMessageBox.warning(self, "烧录设备", "请输入设备 SSH 密码")
+            QMessageBox.warning(self, tr("烧录设备"), tr("请输入设备 SSH 密码"))
             self.pw_edit.setFocus()
             return
 
@@ -562,12 +587,8 @@ class QuickFlashDialog(QDialog):
             **base.to_dict(), "user": user, "password": password})
         wipe = self.wipe_check.isChecked()
         answer = QMessageBox.question(
-            self, "确认烧录",
-            f"即将向 {base.ip} 烧录 {pkg.version}：\n\n"
-            f"  固件包：{Path(pkg.path).name}\n"
-            f"  登录用户：{user}\n"
-            f"  清空用户数据：{'是' if wipe else '否'}\n\n"
-            "烧录过程中请勿断电。是否继续？",
+            self, tr("确认烧录"),
+            tr('即将向 {0} 烧录 {1}：\n\n  固件包：{2}\n  登录用户：{3}\n  清空用户数据（恢复出厂）：{4}\n  应用固件内置配置：{5}\n\n烧录过程中请勿断电。是否继续？').format(base.ip, tr(pkg.version), Path(pkg.path).name, user, tr('是') if wipe else tr('否'), tr('是') if self.config_check.isChecked() else tr('否')),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if answer != QMessageBox.Yes:
             return
@@ -583,13 +604,14 @@ class QuickFlashDialog(QDialog):
         self.bar.setObjectName("")
         self.bar.style().unpolish(self.bar)
         self.bar.style().polish(self.bar)
-        self.stage.setText("正在连接设备…")
-        self.pill.set_status("烧录中", "info")
+        self.stage.setText(tr("正在连接设备…"))
+        self.pill.set_status(tr("烧录中"), "info")
         self._set_running(True)
         options = {
             "wipe": wipe,
             "backup": self.backup_check.isChecked(),
             "quiesce": self.quiesce_check.isChecked(),
+            "apply_config": self.config_check.isChecked(),
             "ssh_timeout": self.state.settings.ssh_timeout,
             "command_timeout": self.state.settings.command_timeout,
         }
@@ -600,13 +622,14 @@ class QuickFlashDialog(QDialog):
         self.worker.finished.connect(self._on_worker_finished)
         self.worker.start()
         self.state.log(
-            f"[{base.ip}] 开始单台烧录：{pkg.version}（{Path(pkg.path).name}，用户 {user}）")
+            tr('[{0}] 开始单台烧录：{1}（{2}，用户 {3}）').format(base.ip, pkg.version, Path(pkg.path).name, user))
 
     def _set_running(self, running: bool) -> None:
         self._running = running
         for widget in (self.pkg_combo, self.import_btn, self.user_edit,
                        self.pw_edit, self.save_cred_btn,
-                       self.wipe_check, self.backup_check, self.quiesce_check):
+                       self.wipe_check, self.config_check, self.backup_check,
+                       self.quiesce_check):
             widget.setEnabled(not running)
         self.cancel_btn.setVisible(running)
         self.cancel_btn.setEnabled(running)
@@ -617,8 +640,8 @@ class QuickFlashDialog(QDialog):
         if self.worker is not None:
             self.worker.cancel()
             self.cancel_btn.setEnabled(False)
-            self.stage.setText("正在取消…")
-            self._append_log("已请求取消，等待当前步骤结束…")
+            self.stage.setText(tr("正在取消…"))
+            self._append_log(tr("已请求取消，等待当前步骤结束…"))
 
     # -------------------------------------------------------------- progress
     def _on_progress(self, _ip: str, pct: float, text: str) -> None:
@@ -635,12 +658,12 @@ class QuickFlashDialog(QDialog):
         self.bar.setObjectName("done" if result.ok else "fail")
         self.bar.style().unpolish(self.bar)
         self.bar.style().polish(self.bar)
-        self.pill.set_status("成功" if result.ok else "失败",
+        self.pill.set_status(tr("成功") if result.ok else tr("失败"),
                              "ok" if result.ok else "err")
         if result.ok:
-            self.stage.setText(f"烧录完成，设备已重启并运行 {result.version or ''}")
+            self.stage.setText(tr('烧录完成，设备已重启并运行 {0}').format(result.version or ''))
         else:
-            self.stage.setText(f"烧录失败：{result.message}")
+            self.stage.setText(tr('烧录失败：{0}').format(result.message))
         self._append_log(result.message)
         self._set_running(False)
 
@@ -656,21 +679,21 @@ class QuickFlashDialog(QDialog):
             self.user_edit.setText(dev.user)
             self.pw_edit.setText(dev.password)
             self.state.log(
-                f"[{result.ip}] 单台烧录成功，版本 {dev.version}")
+                tr('[{0}] 单台烧录成功，版本 {1}').format(result.ip, dev.version))
             for warning in result.warnings:
                 self._append_log(warning)
                 self.state.log(f"[{result.ip}] {warning}")
-            if self._active_wipe and any("无法复核" in w for w in result.warnings):
-                hint = ("提示：设备已请求清空数据，但重启后未能复核登录；"
-                        "若连接失败，请尝试出厂密码 recamera。")
+            if "postcheck-unverified" in result.warning_codes:
+                hint = (tr("提示：设备已请求清空数据，但重启后未能复核登录；"
+                        "若连接失败，请尝试出厂密码 recamera。"))
                 self._append_log(hint)
                 self.state.log(f"[{result.ip}] {hint}")
         else:
-            self.state.log(f"[{result.ip}] 单台烧录失败: {result.message}")
+            self.state.log(tr('[{0}] 单台烧录失败: {1}').format(result.ip, result.message))
             for warning in result.warnings:
                 self._append_log(warning)
                 self.state.log(f"[{result.ip}] {warning}")
-            if any("密码已恢复" in w for w in result.warnings):
+            if "password-reset" in result.warning_codes:
                 dev.user = used.user
                 dev.password = used.password
                 self.user_edit.setText(dev.user)
@@ -678,17 +701,17 @@ class QuickFlashDialog(QDialog):
             hints = []
             if self._active_wipe:
                 hints.append(
-                    "注意：本次烧录请求了清空用户数据；若最终未确认成功，"
-                    "设备密码可能已恢复为 recamera，可尝试用 recamera 连接。")
+                    tr("注意：本次烧录请求了清空用户数据；若最终未确认成功，"
+                    "设备密码可能已恢复为 recamera，可尝试用 recamera 连接。"))
             if is_auth_error(result.message):
                 hints.append(
-                    "账号或密码错误：可在上方“登录凭据”中修改并保存，"
-                    "或到“批量烧录 → 默认凭据”统一应用。")
+                    tr("账号或密码错误：可在上方“登录凭据”中修改并保存，"
+                    "或到“批量烧录 → 默认凭据”统一应用。"))
             if hints:
                 for hint in hints:
                     self._append_log(hint)
                 self.stage.setText(
-                    f"烧录失败：{result.message}\n" + "\n".join(hints))
+                    tr('烧录失败：{0}\n').format(result.message) + "\n".join(hints))
             if is_auth_error(result.message):
                 self.pw_edit.setFocus()
                 self.pw_edit.selectAll()
@@ -704,11 +727,11 @@ class QuickFlashDialog(QDialog):
     def _close_blocked(self) -> bool:
         if self._running:
             QMessageBox.information(
-                self, "烧录进行中",
-                "烧录任务正在进行。\n请点击“取消”并等待任务结束后再关闭窗口。")
+                self, tr("烧录进行中"),
+                tr("烧录任务正在进行。\n请点击“取消”并等待任务结束后再关闭窗口。"))
             return True
         if self.import_worker is not None and self.import_worker.isRunning():
-            QMessageBox.information(self, "导入进行中", "正在解析固件包，请稍候…")
+            QMessageBox.information(self, tr("导入进行中"), tr("正在解析固件包，请稍候…"))
             return True
         return False
 
