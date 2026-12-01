@@ -1,6 +1,6 @@
 # reCameraLab v1.0.2
 
-[English](RELEASE-v1.0.2.md) · **简体中文**
+[English](https://github.com/RobotXTeam/reCameraLab/blob/v1.0.2/docs/RELEASE-v1.0.2.md) · **简体中文**
 
 ### 把“一台设备调好”，变成“一批设备开箱即用”
 

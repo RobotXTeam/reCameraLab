@@ -1,6 +1,6 @@
 # reCameraLab v1.0.2
 
-[English] · [简体中文](RELEASE-v1.0.2.zh-CN.md)
+**English** · [简体中文](https://github.com/RobotXTeam/reCameraLab/blob/v1.0.2/docs/RELEASE-v1.0.2.zh-CN.md)
 
 ### Turn “configure one camera” into “ship a batch ready to run”
 
