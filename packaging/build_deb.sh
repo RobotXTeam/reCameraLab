@@ -55,5 +55,15 @@ Description: Batch deployment console for Seeed reCamera
 CONTROL
 
 mkdir -p "$ROOT/dist"
-dpkg-deb --root-owner-group --build "$STAGE" "$ROOT/dist/${NAME}.deb"
-echo "Built: $ROOT/dist/${NAME}.deb"
+DEB="$ROOT/dist/${NAME}.deb"
+rm -f "$DEB"
+dpkg-deb --root-owner-group --build "$STAGE" "$DEB"
+# A truncated archive still has a valid control member; verify the full data
+# listing and size before declaring success.
+dpkg-deb --contents "$DEB" >/dev/null
+SIZE="$(stat -c %s "$DEB")"
+if [ "$SIZE" -lt 1048576 ]; then
+    echo "ERROR: deb is suspiciously small ($SIZE bytes)" >&2
+    exit 1
+fi
+echo "Built: $DEB ($((SIZE / 1024 / 1024)) MB)"
