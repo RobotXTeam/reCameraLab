@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data (contains credentials)
+config/settings.json
+config/devices.json
+config/library.json
+config/*.json
+firmware/
+logs/
+device-backups/
+cache/
+
+# Build output
+build/
+dist/
+*.spec
+packaging/staging/
+packaging/*.deb
