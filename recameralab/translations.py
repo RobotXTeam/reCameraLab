@@ -7,7 +7,6 @@ from __future__ import annotations
 
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
-        "注意：该固件包不含 /userdata 配置归档，只会应用 rootfs 内置配置。": "Note: this package has no /userdata configuration archive; only the built-in rootfs configuration will be applied.",
         "清理残余用户数据": "Cleaning up remaining user data",
         "不应用固件包内的设备配置": "Do not apply the device configuration inside the firmware package",
         "不打包设备配置（只导出三个系统镜像）": "Do not package the device configuration (export only the three system images)",
@@ -467,7 +466,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "当前阶段": "Current stage"
     },
     "ko": {
-        "注意：该固件包不含 /userdata 配置归档，只会应用 rootfs 内置配置。": "참고: 이 패키지에는 /userdata 구성 아카이브가 없으며, rootfs에 내장된 구성만 적용됩니다.",
         "清理残余用户数据": "남은 사용자 데이터 정리 중",
         "不应用固件包内的设备配置": "펌웨어 패키지의 장치 구성을 적용하지 않습니다",
         "不打包设备配置（只导出三个系统镜像）": "장치 구성을 패키징하지 않습니다(시스템 이미지 3개만 내보내기)",

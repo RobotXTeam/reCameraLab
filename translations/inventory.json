@@ -80,10 +80,10 @@
     "recameralab/exporter.py:211"
   ],
   "[{0}] 单台烧录失败: {1}": [
-    "ui/dialogs.py:682"
+    "ui/dialogs.py:679"
   ],
   "[{0}] 单台烧录成功，版本 {1}": [
-    "ui/dialogs.py:672"
+    "ui/dialogs.py:669"
   ],
   "[{0}] 原机 fip/boot 已备份到 {1}": [
     "recameralab/flash.py:289"
@@ -124,7 +124,7 @@
     "recameralab/flash.py:247"
   ],
   "[{0}] 开始单台烧录：{1}（{2}，用户 {3}）": [
-    "ui/dialogs.py:615"
+    "ui/dialogs.py:612"
   ],
   "[{0}] 当前根={1} → 写入 {2}": [
     "recameralab/flash.py:188"
@@ -405,7 +405,7 @@
     "ui/pages.py:1269"
   ],
   "即将向 {0} 烧录 {1}：\n\n  固件包：{2}\n  登录用户：{3}\n  清空用户数据（恢复出厂）：{4}\n  应用固件内置配置：{5}\n\n烧录过程中请勿断电。是否继续？": [
-    "ui/dialogs.py:581"
+    "ui/dialogs.py:578"
   ],
   "去烧录": [
     "ui/pages.py:1591"
@@ -453,7 +453,7 @@
     "ui/pages.py:726"
   ],
   "否": [
-    "ui/dialogs.py:581",
+    "ui/dialogs.py:578",
     "ui/pages.py:1269"
   ],
   "启动分区切换未生效: {0}": [
@@ -605,7 +605,7 @@
   ],
   "失败": [
     "recameralab/cli.py:119",
-    "ui/dialogs.py:651",
+    "ui/dialogs.py:648",
     "ui/pages.py:1332"
   ],
   "失败: {0}": [
@@ -649,7 +649,7 @@
     "ui/pages.py:702"
   ],
   "导入进行中": [
-    "ui/dialogs.py:724"
+    "ui/dialogs.py:721"
   ],
   "导出": [
     "ui/dialogs.py:443",
@@ -724,7 +724,7 @@
     "ui/workers.py:186"
   ],
   "已请求取消，等待当前步骤结束…": [
-    "ui/dialogs.py:634"
+    "ui/dialogs.py:631"
   ],
   "已选 0 台": [
     "ui/pages.py:1048"
@@ -775,7 +775,7 @@
   ],
   "成功": [
     "recameralab/cli.py:119",
-    "ui/dialogs.py:651",
+    "ui/dialogs.py:648",
     "ui/pages.py:1332"
   ],
   "成功: {0}": [
@@ -862,7 +862,7 @@
     "ui/pages.py:1308"
   ],
   "提示：设备已请求清空数据，但重启后未能复核登录；若连接失败，请尝试出厂密码 recamera。": [
-    "ui/dialogs.py:677"
+    "ui/dialogs.py:674"
   ],
   "操作": [
     "ui/pages.py:160",
@@ -898,7 +898,7 @@
     "recameralab/ssh.py:70"
   ],
   "是": [
-    "ui/dialogs.py:581",
+    "ui/dialogs.py:578",
     "ui/pages.py:1269"
   ],
   "显示上次读取的详情，可点击“重新读取”刷新": [
@@ -989,7 +989,7 @@
     "ui/pages.py:423"
   ],
   "正在取消…": [
-    "ui/dialogs.py:633"
+    "ui/dialogs.py:630"
   ],
   "正在导入固件包，请稍候…": [
     "ui/pages.py:624"
@@ -1009,23 +1009,20 @@
     "ui/pages.py:835"
   ],
   "正在解析固件包，请稍候…": [
-    "ui/dialogs.py:724"
+    "ui/dialogs.py:721"
   ],
   "正在连接设备…": [
-    "ui/dialogs.py:597",
+    "ui/dialogs.py:594",
     "ui/pages.py:1544"
   ],
   "正在通过 SSH 读取设备详情…": [
     "ui/dialogs.py:255"
   ],
   "注意：本次烧录请求了清空用户数据；若最终未确认成功，设备密码可能已恢复为 recamera，可尝试用 recamera 连接。": [
-    "ui/dialogs.py:694"
+    "ui/dialogs.py:691"
   ],
   "注意：设备当前标记为离线，烧录会先尝试连接；若不可达将直接失败。": [
     "ui/dialogs.py:341"
-  ],
-  "注意：该固件包不含 /userdata 配置归档，只会应用 rootfs 内置配置。": [
-    "ui/dialogs.py:578"
   ],
   "添加时间": [
     "ui/pages.py:726"
@@ -1047,14 +1044,14 @@
     "ui/pages.py:246"
   ],
   "烧录中": [
-    "ui/dialogs.py:598",
+    "ui/dialogs.py:595",
     "ui/pages.py:1322"
   ],
   "烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？": [
     "ui/main_window.py:197"
   ],
   "烧录任务正在进行。\n请点击“取消”并等待任务结束后再关闭窗口。": [
-    "ui/dialogs.py:721"
+    "ui/dialogs.py:718"
   ],
   "烧录任务正在进行，暂不能删除固件": [
     "ui/pages.py:857"
@@ -1088,13 +1085,13 @@
     "recameralab/flash.py:585"
   ],
   "烧录失败：{0}": [
-    "ui/dialogs.py:656"
+    "ui/dialogs.py:653"
   ],
   "烧录失败：{0}\n": [
-    "ui/dialogs.py:704"
+    "ui/dialogs.py:701"
   ],
   "烧录完成，设备已重启并运行 {0}": [
-    "ui/dialogs.py:654"
+    "ui/dialogs.py:651"
   ],
   "烧录并发数": [
     "ui/pages.py:1696"
@@ -1132,7 +1129,7 @@
     "ui/pages.py:1101"
   ],
   "烧录进行中": [
-    "ui/dialogs.py:720"
+    "ui/dialogs.py:717"
   ],
   "版本": [
     "recameralab/cli.py:55",
@@ -1202,7 +1199,7 @@
     "ui/pages.py:1207"
   ],
   "确认烧录": [
-    "ui/dialogs.py:580",
+    "ui/dialogs.py:577",
     "ui/pages.py:1268"
   ],
   "离线": [
@@ -1428,7 +1425,7 @@
     "recameralab/exporter.py:280"
   ],
   "账号或密码错误：可在上方“登录凭据”中修改并保存，或到“批量烧录 → 默认凭据”统一应用。": [
-    "ui/dialogs.py:698"
+    "ui/dialogs.py:695"
   ],
   "运行日志": [
     "ui/main_window.py:113",
