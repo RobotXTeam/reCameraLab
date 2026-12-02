@@ -7,9 +7,12 @@ import unittest
 import zipfile
 from pathlib import Path
 
+from unittest import mock
+
 from recameralab.firmware import (
     IMAGE_NAMES,
     FirmwareError,
+    GitHubClient,
     inspect_package,
     package_sha256,
     _version_from_name,
@@ -100,6 +103,50 @@ class PackageTests(unittest.TestCase):
             pkg = inspect_package(path)
             expected = hashlib.sha256(path.read_bytes()).hexdigest()
             self.assertEqual(package_sha256(pkg), expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+class GitHubReleaseFilterTests(unittest.TestCase):
+    def test_prereleases_and_drafts_are_skipped(self):
+        class Response:
+            status_code = 200
+
+            @staticmethod
+            def json():
+                def asset(name):
+                    return {
+                        "name": name,
+                        "size": 123,
+                        "browser_download_url": "https://example/" + name,
+                    }
+
+                return [
+                    {
+                        "tag_name": "v0.5.0-rc1",
+                        "prerelease": True,
+                        "draft": False,
+                        "assets": [asset("sg2002_reCamera_0.5.0_emmc_ota.zip")],
+                    },
+                    {
+                        "tag_name": "v0.4.20",
+                        "prerelease": False,
+                        "draft": False,
+                        "assets": [asset("sg2002_reCamera_0.4.20_emmc_ota.zip")],
+                    },
+                    {
+                        "tag_name": "v0.6.0-draft",
+                        "prerelease": False,
+                        "draft": True,
+                        "assets": [asset("sg2002_reCamera_0.6.0_emmc_ota.zip")],
+                    },
+                ]
+
+        with mock.patch("recameralab.firmware.requests.get",
+                        return_value=Response()):
+            releases = GitHubClient("Seeed-Studio/reCamera-OS").releases()
+        self.assertEqual([r["tag"] for r in releases], ["v0.4.20"])
 
 
 if __name__ == "__main__":

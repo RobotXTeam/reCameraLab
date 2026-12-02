@@ -117,7 +117,7 @@ configuration.
 
 ## Quality assurance
 
-- 46 unit tests covering config-package round trips, wipe defaults, translation
+- 47 unit tests covering config-package round trips, wipe defaults, translation
   coverage/placeholders and cross-platform NIC enumeration.
 - Offscreen UI screenshots and static text checks in all three languages.
 - The Linux deb is launched and rendered locally; Windows and macOS are built

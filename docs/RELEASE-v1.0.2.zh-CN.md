@@ -104,7 +104,7 @@ xattr -dr com.apple.quarantine /Applications/reCameraLab.app
 
 ## 质量保障
 
-- 46 项单元测试，覆盖配置包往返、清空默认值、语言覆盖/占位符、跨平台网卡枚举。
+- 47 项单元测试，覆盖配置包往返、清空默认值、语言覆盖/占位符、跨平台网卡枚举。
 - 三语离屏 UI 截图与静态文案检查（英文/韩文界面无中文残留）。
 - Linux deb 在本机完成启动与页面渲染验证；Windows / macOS 由 GitHub Actions
   原生构建，产物已核对架构与依赖。

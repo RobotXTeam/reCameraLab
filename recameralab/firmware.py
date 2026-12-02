@@ -268,6 +268,10 @@ class GitHubClient:
             raise FirmwareError(tr('GitHub 请求失败: HTTP {0}').format(r.status_code))
         out = []
         for rel in r.json():
+            # The firmware list is for production deployment: never offer
+            # drafts or pre-releases, even if they carry OTA assets.
+            if rel.get("draft") or rel.get("prerelease"):
+                continue
             assets = []
             for a in rel.get("assets", []):
                 name = a.get("name", "")

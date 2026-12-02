@@ -49,7 +49,7 @@ parameters. reCameraLab removes that step:
 | Module | Capabilities |
 | --- | --- |
 | **Device Library** | Auto-scan the /24 of selected NICs; refresh online status every 20 s; USB-NCM direct link (192.168.42.1); manual add; per-device details / single-device flash |
-| **Firmware Library** | Import local OTA / full ZIP packages; fetch official builds from GitHub `Seeed-Studio/reCamera-OS`; version, source, size and SHA256 at a glance; multi-select delete |
+| **Firmware Library** | Import local OTA / full ZIP packages; fetch official **stable** builds from GitHub `Seeed-Studio/reCamera-OS` (pre-releases and drafts excluded); version, source, size and SHA256 at a glance; multi-select delete |
 | **Batch Flash** | Multi-select devices + choose a package; parallel flashing; optional user-data wipe, built-in configuration, original fip/boot backup, app quiesce for faster transfers |
 | **Export Firmware** | Read-only dump of `fip` / `boot` / `rootfs`; optionally bundle `/userdata` configuration and installed apps into a re-flashable OTA package |
 | **Log** | Full workflow log on disk: scan, connect, write, verify and reboot |
@@ -216,7 +216,7 @@ git tag v1.0.2 && git push origin v1.0.2
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests        # 46 tests
+python3 -m unittest discover -s tests        # 47 tests
 python3 scripts/i18n_inventory.py --check    # 457/457 en+ko coverage
 python3 scripts/screenshots.py --lang en --demo
 ```
