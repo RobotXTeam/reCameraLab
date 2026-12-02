@@ -3,13 +3,13 @@
     "ui/pages.py:867"
   ],
   "\n  … 等 {0} 台设备": [
-    "ui/pages.py:1236"
+    "ui/pages.py:1232"
   ],
   "\r扫描 {0}/{1}": [
     "recameralab/cli.py:48"
   ],
   "  · {0}（当前用户 {1}）": [
-    "ui/pages.py:1233"
+    "ui/pages.py:1229"
   ],
   "/userdata 空间不足: 需要 {0} MB，剩余 {1} MB": [
     "recameralab/flash.py:221"
@@ -22,13 +22,13 @@
     "ui/dialogs.py:291"
   ],
   "GitHub 与网络": [
-    "ui/pages.py:1706"
+    "ui/pages.py:1702"
   ],
   "GitHub 请求失败: HTTP {0}": [
     "recameralab/firmware.py:268"
   ],
   "HTTP 代理": [
-    "ui/pages.py:1716"
+    "ui/pages.py:1712"
   ],
   "SFTP 不可用": [
     "recameralab/ssh.py:212",
@@ -80,10 +80,10 @@
     "recameralab/exporter.py:211"
   ],
   "[{0}] 单台烧录失败: {1}": [
-    "ui/dialogs.py:679"
+    "ui/dialogs.py:682"
   ],
   "[{0}] 单台烧录成功，版本 {1}": [
-    "ui/dialogs.py:669"
+    "ui/dialogs.py:672"
   ],
   "[{0}] 原机 fip/boot 已备份到 {1}": [
     "recameralab/flash.py:289"
@@ -109,7 +109,7 @@
     "recameralab/exporter.py:382"
   ],
   "[{0}] 导出成功，已保存设备登录凭据（用户 {1}）": [
-    "ui/pages.py:1585"
+    "ui/pages.py:1581"
   ],
   "[{0}] 已下发重启命令": [
     "recameralab/flash.py:523"
@@ -124,19 +124,19 @@
     "recameralab/flash.py:247"
   ],
   "[{0}] 开始单台烧录：{1}（{2}，用户 {3}）": [
-    "ui/dialogs.py:612"
+    "ui/dialogs.py:615"
   ],
   "[{0}] 当前根={1} → 写入 {2}": [
     "recameralab/flash.py:188"
   ],
   "[{0}] 成功: {1}": [
-    "ui/pages.py:1342"
+    "ui/pages.py:1338"
   ],
   "[{0}] 提示：设备已请求清空数据，但重启后未能复核登录；若连接失败，请尝试出厂密码 recamera。": [
-    "ui/pages.py:1347"
+    "ui/pages.py:1343"
   ],
   "[{0}] 提示：账号或密码错误。请在“批量烧录 → 默认凭据”中修改密码并应用，或在设备行的“烧录”弹窗中保存该设备凭据。": [
-    "ui/pages.py:1363"
+    "ui/pages.py:1359"
   ],
   "[{0}] 正在打包设备配置: {1}（约 {2} MB 未压缩）": [
     "recameralab/exporter.py:244"
@@ -145,7 +145,7 @@
     "ui/pages.py:571"
   ],
   "[{0}] 注意：本次请求了清空用户数据；若烧录最终未确认成功，设备密码可能已恢复为 recamera，可尝试用 recamera 连接。": [
-    "ui/pages.py:1360"
+    "ui/pages.py:1356"
   ],
   "[{0}] 烧录前用户数据已清空（保留运行中的 overlay）": [
     "recameralab/flash.py:447"
@@ -233,7 +233,7 @@
     "ui/pages.py:968"
   ],
   "下载失败: HTTP {0}": [
-    "recameralab/firmware.py:323"
+    "recameralab/firmware.py:327"
   ],
   "下载完成：{0}（版本 {1}）": [
     "ui/pages.py:987"
@@ -276,19 +276,19 @@
     "ui/dialogs.py:356"
   ],
   "从设备列表选择": [
-    "ui/pages.py:1420"
+    "ui/pages.py:1416"
   ],
   "仓库：{0}": [
     "ui/pages.py:903"
   ],
   "以下 {0} 台设备当前保存的凭据与新默认值不同，应用后会覆盖它们各自的密码：\n\n{1}\n\n如果某台设备使用其它密码，覆盖后将无法连接。是否继续应用？": [
-    "ui/pages.py:1239"
+    "ui/pages.py:1235"
   ],
   "例如 192.168.2.120": [
     "ui/pages.py:666"
   ],
   "例如 http://127.0.0.1:7897，留空使用系统代理": [
-    "ui/pages.py:1713"
+    "ui/pages.py:1709"
   ],
   "保存 {0} 的登录凭据（用户 {1}）？\n\n此操作不会验证密码是否正确，也不会烧录。": [
     "ui/dialogs.py:537"
@@ -302,7 +302,7 @@
     "ui/dialogs.py:533"
   ],
   "保存设置": [
-    "ui/pages.py:1719"
+    "ui/pages.py:1715"
   ],
   "修改默认用户名/密码（与设置页同步），可同时应用到当前设备列表": [
     "ui/pages.py:1029"
@@ -393,7 +393,7 @@
     "ui/pages.py:708"
   ],
   "包含设备配置（网络 / 应用 / 登录设置）": [
-    "ui/pages.py:1413"
+    "ui/pages.py:1409"
   ],
   "单台烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？": [
     "ui/main_window.py:208"
@@ -402,13 +402,13 @@
     "ui/pages.py:717"
   ],
   "即将向 {0} 台设备烧录 {1}：\n\n{2}\n\n清空用户数据（恢复出厂）：{3}\n应用固件内置配置：{4}\n烧录过程中请勿断电。是否继续？": [
-    "ui/pages.py:1273"
+    "ui/pages.py:1269"
   ],
   "即将向 {0} 烧录 {1}：\n\n  固件包：{2}\n  登录用户：{3}\n  清空用户数据（恢复出厂）：{4}\n  应用固件内置配置：{5}\n\n烧录过程中请勿断电。是否继续？": [
-    "ui/dialogs.py:578"
+    "ui/dialogs.py:581"
   ],
   "去烧录": [
-    "ui/pages.py:1595"
+    "ui/pages.py:1591"
   ],
   "参与批量烧录": [
     "ui/pages.py:269"
@@ -422,8 +422,8 @@
   "取消": [
     "ui/dialogs.py:423",
     "ui/pages.py:1085",
-    "ui/pages.py:1212",
-    "ui/pages.py:1425"
+    "ui/pages.py:1208",
+    "ui/pages.py:1421"
   ],
   "只扫描指定网卡（可重复，例如 wlp0s20f3）": [
     "recameralab/cli.py:185"
@@ -444,17 +444,17 @@
     "recameralab/cli.py:41"
   ],
   "可选，提高 API 限额": [
-    "ui/pages.py:1711"
+    "ui/pages.py:1707"
   ],
   "同时应用到当前列表中的所有设备（覆盖各设备已保存的密码）": [
-    "ui/pages.py:1201"
+    "ui/pages.py:1197"
   ],
   "名称": [
     "ui/pages.py:726"
   ],
   "否": [
-    "ui/dialogs.py:578",
-    "ui/pages.py:1273"
+    "ui/dialogs.py:581",
+    "ui/pages.py:1269"
   ],
   "启动分区切换未生效: {0}": [
     "recameralab/flash.py:424"
@@ -474,7 +474,7 @@
     "ui/pages.py:1051"
   ],
   "固件仓库": [
-    "ui/pages.py:1714"
+    "ui/pages.py:1710"
   ],
   "固件包": [
     "ui/dialogs.py:359",
@@ -505,25 +505,25 @@
   ],
   "固件导出": [
     "ui/main_window.py:112",
-    "ui/pages.py:1392",
+    "ui/pages.py:1388",
+    "ui/pages.py:1526",
     "ui/pages.py:1530",
-    "ui/pages.py:1534",
-    "ui/pages.py:1539"
+    "ui/pages.py:1535"
   ],
   "固件导出失败：{0}": [
-    "ui/pages.py:1612"
+    "ui/pages.py:1608"
   ],
   "固件导出成功：{0}": [
-    "ui/pages.py:1604"
+    "ui/pages.py:1600"
   ],
   "固件导出正在进行，请稍后再修改凭据": [
     "ui/dialogs.py:522",
-    "ui/pages.py:1193"
+    "ui/pages.py:1189"
   ],
   "固件导出正在进行，请稍后再烧录": [
     "ui/dialogs.py:555",
     "ui/pages.py:647",
-    "ui/pages.py:1260"
+    "ui/pages.py:1256"
   ],
   "固件库": [
     "ui/main_window.py:110",
@@ -588,7 +588,7 @@
     "ui/dialogs.py:117"
   ],
   "基础设置": [
-    "ui/pages.py:1667"
+    "ui/pages.py:1663"
   ],
   "备份原机 fip / boot": [
     "recameralab/flash.py:254"
@@ -605,8 +605,8 @@
   ],
   "失败": [
     "recameralab/cli.py:119",
-    "ui/dialogs.py:648",
-    "ui/pages.py:1336"
+    "ui/dialogs.py:651",
+    "ui/pages.py:1332"
   ],
   "失败: {0}": [
     "recameralab/cli.py:148"
@@ -616,12 +616,12 @@
     "recameralab/flash.py:664"
   ],
   "完成，版本 {0}": [
-    "ui/pages.py:1338"
+    "ui/pages.py:1334"
   ],
   "密码": [
     "ui/pages.py:671",
-    "ui/pages.py:1207",
-    "ui/pages.py:1412"
+    "ui/pages.py:1203",
+    "ui/pages.py:1408"
   ],
   "导入固件 {0}（版本 {1}）": [
     "ui/dialogs.py:499",
@@ -649,7 +649,7 @@
     "ui/pages.py:702"
   ],
   "导入进行中": [
-    "ui/dialogs.py:721"
+    "ui/dialogs.py:724"
   ],
   "导出": [
     "ui/dialogs.py:443",
@@ -657,13 +657,13 @@
     "ui/pages.py:1154"
   ],
   "导出任务": [
-    "ui/pages.py:1436"
+    "ui/pages.py:1432"
   ],
   "导出失败": [
-    "ui/pages.py:1606"
+    "ui/pages.py:1602"
   ],
   "导出完成": [
-    "ui/pages.py:1587"
+    "ui/pages.py:1583"
   ],
   "导出成功: {0}": [
     "recameralab/exporter.py:377"
@@ -672,13 +672,13 @@
     "recameralab/exporter.py:375"
   ],
   "导出的固件包含 U-Boot（fip）、内核（boot）、根文件系统（rootfs）以及可选的设备配置；配置包含 /userdata 中的网络、应用与登录设置，不包含录音、上传等用户文件。导出包可直接烧录到其它同型号设备，烧录后配置与导出设备一致。读取过程只读访问 eMMC，不会修改设备。": [
-    "ui/pages.py:1454"
+    "ui/pages.py:1450"
   ],
   "将参与批量操作": [
     "ui/pages.py:151"
   ],
   "将读取约 520 MB 的镜像数据，耗时取决于连接速度": [
-    "ui/pages.py:1446"
+    "ui/pages.py:1442"
   ],
   "尚未扫描": [
     "ui/pages.py:158"
@@ -718,13 +718,13 @@
   "已有烧录任务正在进行，请等待完成后再试": [
     "ui/dialogs.py:552",
     "ui/pages.py:643",
-    "ui/pages.py:1257"
+    "ui/pages.py:1253"
   ],
   "已请求取消批量烧录": [
     "ui/workers.py:186"
   ],
   "已请求取消，等待当前步骤结束…": [
-    "ui/dialogs.py:631"
+    "ui/dialogs.py:634"
   ],
   "已选 0 台": [
     "ui/pages.py:1048"
@@ -775,8 +775,8 @@
   ],
   "成功": [
     "recameralab/cli.py:119",
-    "ui/dialogs.py:648",
-    "ui/pages.py:1336"
+    "ui/dialogs.py:651",
+    "ui/pages.py:1332"
   ],
   "成功: {0}": [
     "recameralab/cli.py:145"
@@ -795,7 +795,7 @@
     "ui/pages.py:680"
   ],
   "打包 /userdata 中的系统配置、已安装应用与登录设置，使烧录后的设备与这台导出设备配置一致；不包含录音、上传等用户文件。": [
-    "ui/pages.py:1415"
+    "ui/pages.py:1411"
   ],
   "打包 rootfs（约 500 MB）": [
     "recameralab/exporter.py:320"
@@ -807,10 +807,10 @@
     "recameralab/exporter.py:242"
   ],
   "打开固件目录": [
-    "ui/pages.py:1592"
+    "ui/pages.py:1588"
   ],
   "打开日志文件": [
-    "ui/pages.py:1630"
+    "ui/pages.py:1626"
   ],
   "扫描中 {0}/{1} · {2}": [
     "ui/pages.py:496"
@@ -830,7 +830,7 @@
     "ui/pages.py:469"
   ],
   "扫描并发数": [
-    "ui/pages.py:1701"
+    "ui/pages.py:1697"
   ],
   "扫描进行中，请稍后刷新状态": [
     "ui/pages.py:407"
@@ -838,13 +838,13 @@
   "批量烧录": [
     "ui/main_window.py:111",
     "ui/pages.py:1026",
-    "ui/pages.py:1257",
-    "ui/pages.py:1260",
-    "ui/pages.py:1265",
-    "ui/pages.py:1268"
+    "ui/pages.py:1253",
+    "ui/pages.py:1256",
+    "ui/pages.py:1261",
+    "ui/pages.py:1264"
   ],
   "批量烧录结束：成功 {0} / 共 {1} 台": [
-    "ui/pages.py:1369"
+    "ui/pages.py:1365"
   ],
   "批量部署与固件管理": [
     "ui/main_window.py:58"
@@ -859,10 +859,10 @@
     "ui/pages.py:718"
   ],
   "排队中": [
-    "ui/pages.py:1312"
+    "ui/pages.py:1308"
   ],
   "提示：设备已请求清空数据，但重启后未能复核登录；若连接失败，请尝试出厂密码 recamera。": [
-    "ui/dialogs.py:674"
+    "ui/dialogs.py:677"
   ],
   "操作": [
     "ui/pages.py:160",
@@ -898,8 +898,8 @@
     "recameralab/ssh.py:70"
   ],
   "是": [
-    "ui/dialogs.py:578",
-    "ui/pages.py:1273"
+    "ui/dialogs.py:581",
+    "ui/pages.py:1269"
   ],
   "显示上次读取的详情，可点击“重新读取”刷新": [
     "ui/dialogs.py:85"
@@ -941,8 +941,8 @@
     "manual"
   ],
   "未知版本": [
-    "ui/pages.py:1270",
-    "ui/pages.py:1501"
+    "ui/pages.py:1266",
+    "ui/pages.py:1497"
   ],
   "未知的根分区: {0}": [
     "recameralab/exporter.py:143",
@@ -989,13 +989,13 @@
     "ui/pages.py:423"
   ],
   "正在取消…": [
-    "ui/dialogs.py:630"
+    "ui/dialogs.py:633"
   ],
   "正在导入固件包，请稍候…": [
     "ui/pages.py:624"
   ],
   "正在烧录 {0} 台设备…": [
-    "ui/pages.py:1290"
+    "ui/pages.py:1286"
   ],
   "正在烧录 {0}，请等待任务结束后再操作其它设备。": [
     "ui/pages.py:618"
@@ -1009,20 +1009,23 @@
     "ui/pages.py:835"
   ],
   "正在解析固件包，请稍候…": [
-    "ui/dialogs.py:721"
+    "ui/dialogs.py:724"
   ],
   "正在连接设备…": [
-    "ui/dialogs.py:594",
-    "ui/pages.py:1548"
+    "ui/dialogs.py:597",
+    "ui/pages.py:1544"
   ],
   "正在通过 SSH 读取设备详情…": [
     "ui/dialogs.py:255"
   ],
   "注意：本次烧录请求了清空用户数据；若最终未确认成功，设备密码可能已恢复为 recamera，可尝试用 recamera 连接。": [
-    "ui/dialogs.py:691"
+    "ui/dialogs.py:694"
   ],
   "注意：设备当前标记为离线，烧录会先尝试连接；若不可达将直接失败。": [
     "ui/dialogs.py:341"
+  ],
+  "注意：该固件包不含 /userdata 配置归档，只会应用 rootfs 内置配置。": [
+    "ui/dialogs.py:578"
   ],
   "添加时间": [
     "ui/pages.py:726"
@@ -1034,7 +1037,7 @@
     "recameralab/flash.py:471"
   ],
   "清空显示": [
-    "ui/pages.py:1628"
+    "ui/pages.py:1624"
   ],
   "清空选择": [
     "ui/pages.py:178",
@@ -1044,24 +1047,24 @@
     "ui/pages.py:246"
   ],
   "烧录中": [
-    "ui/dialogs.py:595",
-    "ui/pages.py:1326"
+    "ui/dialogs.py:598",
+    "ui/pages.py:1322"
   ],
   "烧录任务仍在进行中，退出可能导致设备停留在写入状态。\n确定退出？": [
     "ui/main_window.py:197"
   ],
   "烧录任务正在进行。\n请点击“取消”并等待任务结束后再关闭窗口。": [
-    "ui/dialogs.py:718"
+    "ui/dialogs.py:721"
   ],
   "烧录任务正在进行，暂不能删除固件": [
     "ui/pages.py:857"
   ],
   "烧录任务正在进行，请稍后再导出": [
-    "ui/pages.py:1530"
+    "ui/pages.py:1526"
   ],
   "烧录任务正在进行，请等待完成后再修改凭据": [
     "ui/dialogs.py:518",
-    "ui/pages.py:1189"
+    "ui/pages.py:1185"
   ],
   "烧录前备份原机 fip / boot": [
     "ui/dialogs.py:387",
@@ -1076,7 +1079,7 @@
     "ui/pages.py:1056"
   ],
   "烧录前默认备份原机 fip / boot": [
-    "ui/pages.py:1689"
+    "ui/pages.py:1685"
   ],
   "烧录后使用固件配置中的登录凭据（用户 {0}）": [
     "recameralab/flash.py:589"
@@ -1085,16 +1088,16 @@
     "recameralab/flash.py:585"
   ],
   "烧录失败：{0}": [
-    "ui/dialogs.py:653"
+    "ui/dialogs.py:656"
   ],
   "烧录失败：{0}\n": [
-    "ui/dialogs.py:701"
+    "ui/dialogs.py:704"
   ],
   "烧录完成，设备已重启并运行 {0}": [
-    "ui/dialogs.py:651"
+    "ui/dialogs.py:654"
   ],
   "烧录并发数": [
-    "ui/pages.py:1700"
+    "ui/pages.py:1696"
   ],
   "烧录成功": [
     "recameralab/flash.py:663"
@@ -1107,7 +1110,7 @@
     "ui/pages.py:1073"
   ],
   "烧录时默认清空用户数据（恢复出厂设置）": [
-    "ui/pages.py:1687"
+    "ui/pages.py:1683"
   ],
   "烧录设备": [
     "ui/dialogs.py:552",
@@ -1129,7 +1132,7 @@
     "ui/pages.py:1101"
   ],
   "烧录进行中": [
-    "ui/dialogs.py:717"
+    "ui/dialogs.py:720"
   ],
   "版本": [
     "recameralab/cli.py:55",
@@ -1140,7 +1143,7 @@
     "manual"
   ],
   "版本 {0} · {1} · 耗时 {2:.0f} 秒": [
-    "ui/pages.py:1591"
+    "ui/pages.py:1587"
   ],
   "版本: {0}  大小: {1}": [
     "recameralab/cli.py:146"
@@ -1155,15 +1158,15 @@
   ],
   "用户名": [
     "ui/pages.py:670",
-    "ui/pages.py:1206",
-    "ui/pages.py:1411"
+    "ui/pages.py:1202",
+    "ui/pages.py:1407"
   ],
   "用户名或密码错误": [
     "recameralab/ssh.py:68"
   ],
   "用户已取消": [
     "recameralab/exporter.py:103",
-    "recameralab/firmware.py:329",
+    "recameralab/firmware.py:333",
     "recameralab/flash.py:147",
     "recameralab/ssh.py:179",
     "recameralab/ssh.py:218",
@@ -1179,8 +1182,8 @@
     "ui/pages.py:1102"
   ],
   "界面语言": [
-    "ui/pages.py:1691",
-    "ui/pages.py:1783"
+    "ui/pages.py:1687",
+    "ui/pages.py:1779"
   ],
   "登录凭据": [
     "ui/dialogs.py:372"
@@ -1196,11 +1199,11 @@
     "ui/pages.py:1039"
   ],
   "确定": [
-    "ui/pages.py:1211"
+    "ui/pages.py:1207"
   ],
   "确认烧录": [
-    "ui/dialogs.py:577",
-    "ui/pages.py:1272"
+    "ui/dialogs.py:580",
+    "ui/pages.py:1268"
   ],
   "离线": [
     "ui/pages.py:213",
@@ -1218,11 +1221,11 @@
     "ui/pages.py:136"
   ],
   "等待中": [
-    "ui/pages.py:1305"
+    "ui/pages.py:1301"
   ],
   "等待开始": [
     "ui/dialogs.py:400",
-    "ui/pages.py:1437"
+    "ui/pages.py:1433"
   ],
   "等待设备上线超时（设备未在 300 秒内恢复）": [
     "recameralab/flash.py:538"
@@ -1251,7 +1254,7 @@
     "recameralab/devices.py:100"
   ],
   "覆盖设备凭据": [
-    "ui/pages.py:1238"
+    "ui/pages.py:1234"
   ],
   "计算固件包 SHA256": [
     "recameralab/exporter.py:341"
@@ -1272,7 +1275,7 @@
     "ui/dialogs.py:122",
     "ui/dialogs.py:279",
     "ui/pages.py:669",
-    "ui/pages.py:1410",
+    "ui/pages.py:1406",
     "ui/pages.py:160"
   ],
   "设备上报版本 {0} / issue {1} 与包名 {2} 不一致（厂商内部版本号），已确认运行在新分区": [
@@ -1285,7 +1288,7 @@
     "ui/pages.py:157"
   ],
   "设备列表为空，请先在“设备库”中扫描": [
-    "ui/pages.py:1494"
+    "ui/pages.py:1490"
   ],
   "设备列表为空，请先扫描局域网": [
     "ui/pages.py:412"
@@ -1331,7 +1334,7 @@
     "recameralab/ssh.py:338"
   ],
   "设备连接": [
-    "ui/pages.py:1398"
+    "ui/pages.py:1394"
   ],
   "设备配置打包失败: {0}": [
     "recameralab/exporter.py:273"
@@ -1341,13 +1344,13 @@
   ],
   "设置": [
     "ui/main_window.py:114",
-    "ui/pages.py:1664",
-    "ui/pages.py:1789",
-    "ui/pages.py:1779"
+    "ui/pages.py:1660",
+    "ui/pages.py:1785",
+    "ui/pages.py:1775"
   ],
   "设置已保存": [
-    "ui/pages.py:1775",
-    "ui/pages.py:1789"
+    "ui/pages.py:1771",
+    "ui/pages.py:1785"
   ],
   "识别方式": [
     "ui/dialogs.py:129",
@@ -1360,16 +1363,16 @@
     "ui/pages.py:243"
   ],
   "语言设置已保存。当前有烧录或导出任务，请完成任务后重启应用以应用新语言。": [
-    "ui/pages.py:1780"
+    "ui/pages.py:1776"
   ],
   "语言设置已保存。是否立即重启应用以应用新语言？": [
-    "ui/pages.py:1784"
+    "ui/pages.py:1780"
   ],
   "说明": [
-    "ui/pages.py:1453"
+    "ui/pages.py:1449"
   ],
   "请先勾选至少一台在线设备": [
-    "ui/pages.py:1268"
+    "ui/pages.py:1264"
   ],
   "请先勾选要删除的固件包（表格最左侧的方框）": [
     "ui/pages.py:862"
@@ -1384,7 +1387,7 @@
     "ui/pages.py:539"
   ],
   "请先选择固件包": [
-    "ui/pages.py:1265"
+    "ui/pages.py:1261"
   ],
   "请先选择或导入一个固件包": [
     "ui/dialogs.py:559"
@@ -1393,12 +1396,12 @@
     "ui/dialogs.py:454"
   ],
   "请输入设备 IP": [
-    "ui/pages.py:1534"
+    "ui/pages.py:1530"
   ],
   "请输入设备 SSH 密码": [
     "ui/dialogs.py:527",
     "ui/dialogs.py:568",
-    "ui/pages.py:1539"
+    "ui/pages.py:1535"
   ],
   "请选择固件并勾选设备": [
     "ui/pages.py:1092"
@@ -1425,14 +1428,14 @@
     "recameralab/exporter.py:280"
   ],
   "账号或密码错误：可在上方“登录凭据”中修改并保存，或到“批量烧录 → 默认凭据”统一应用。": [
-    "ui/dialogs.py:695"
+    "ui/dialogs.py:698"
   ],
   "运行日志": [
     "ui/main_window.py:113",
-    "ui/pages.py:1627"
+    "ui/pages.py:1623"
   ],
   "这里的用户名/密码与“设置”页的默认凭据是同一组值，保存后两处同步。": [
-    "ui/pages.py:1204"
+    "ui/pages.py:1200"
   ],
   "进度": [
     "ui/pages.py:1102"
@@ -1441,7 +1444,7 @@
     "ui/pages.py:160"
   ],
   "连接并导出固件": [
-    "ui/pages.py:1422"
+    "ui/pages.py:1418"
   ],
   "连接方式": [
     "ui/dialogs.py:127",
@@ -1467,8 +1470,8 @@
     "ui/pages.py:126"
   ],
   "选择设备": [
-    "ui/pages.py:1497",
-    "ui/pages.py:1494"
+    "ui/pages.py:1493",
+    "ui/pages.py:1490"
   ],
   "通过 SSH 读取主机名、内核、启动分区与存储空间": [
     "ui/pages.py:139"
@@ -1501,22 +1504,22 @@
     "ui/widgets.py:233"
   ],
   "默认 USB 直连地址 192.168.42.1，可直接修改": [
-    "ui/pages.py:1402"
+    "ui/pages.py:1398"
   ],
   "默认凭据": [
     "ui/pages.py:1027",
-    "ui/pages.py:1197",
-    "ui/pages.py:1189",
-    "ui/pages.py:1193"
+    "ui/pages.py:1193",
+    "ui/pages.py:1185",
+    "ui/pages.py:1189"
   ],
   "默认凭据与“批量烧录 → 默认凭据”共用同一组值，保存后两处同步。默认值用于新发现或手动添加的设备；修改已发现设备的密码，请在该设备行的“烧录”弹窗中保存，或在“批量烧录 → 默认凭据”中应用。": [
-    "ui/pages.py:1695"
+    "ui/pages.py:1691"
   ],
   "默认凭据已更新（与设置页同步），已应用到 {0} 台设备": [
-    "ui/pages.py:1250"
+    "ui/pages.py:1246"
   ],
   "默认凭据已更新（与设置页同步），未应用到已有设备": [
-    "ui/pages.py:1252"
+    "ui/pages.py:1248"
   ],
   "默认取设置中的密码": [
     "recameralab/cli.py:192",
@@ -1529,10 +1532,10 @@
     "recameralab/cli.py:213"
   ],
   "默认密码": [
-    "ui/pages.py:1693"
+    "ui/pages.py:1689"
   ],
   "默认用户名": [
-    "ui/pages.py:1692"
+    "ui/pages.py:1688"
   ],
   "（未连接）": [
     "recameralab/devices.py:111"

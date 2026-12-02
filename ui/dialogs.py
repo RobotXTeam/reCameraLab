@@ -573,6 +573,9 @@ class QuickFlashDialog(QDialog):
         flash_dev = Device.from_dict({
             **base.to_dict(), "user": user, "password": password})
         wipe = self.wipe_check.isChecked()
+        config_warning = ""
+        if self.config_check.isChecked() and not pkg.has_config:
+            config_warning = "\n" + tr("注意：该固件包不含 /userdata 配置归档，只会应用 rootfs 内置配置。")
         answer = QMessageBox.question(
             self, tr("确认烧录"),
             tr('即将向 {0} 烧录 {1}：\n\n  固件包：{2}\n  登录用户：{3}\n  清空用户数据（恢复出厂）：{4}\n  应用固件内置配置：{5}\n\n烧录过程中请勿断电。是否继续？').format(base.ip, tr(pkg.version), Path(pkg.path).name, user, tr('是') if wipe else tr('否'), tr('是') if self.config_check.isChecked() else tr('否')),
